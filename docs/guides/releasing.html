@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en" data-root="../../"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A small TypeScript library for scroll-driven video. Learn timelines, try native video and canvas, and build with predictable loading and cleanup.">
+<meta name="theme-color" content="#f2f0e9"><title>Release maintainer guide · frame-by-frame</title>  <script type="module" crossorigin src="../../assets/app-DlIIDxqZ.js"></script>
+  <link rel="stylesheet" crossorigin href="../../assets/app-BZSOIl87.css">
+</head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><a class="brand" href="../../"><span class="brand-icon" aria-hidden="true">▥</span> frame<span class="brand-light">by</span>frame<span class="version">RC</span></a>
+<nav aria-label="Main navigation"><a href="../../#playground">Playground</a><a href="../../docs/recipes/basic-axes.html">Documentation</a><a href="../../docs/guides/performance.html">Performance</a><a class="github" href="https://github.com/mariozenmedina/frame-by-frame">GitHub ↗</a></nav>
+<button class="search-open" type="button">Search docs <kbd>/</kbd></button></header>
+<dialog id="search-dialog" aria-labelledby="search-title"><div class="dialog-head"><h2 id="search-title">Find your next frame.</h2><button id="search-close" aria-label="Close search">×</button></div><label for="search-input">Search the documentation</label><input id="search-input" type="search" placeholder="Try loading, canvas, Vue…" autocomplete="off"><ul id="search-results"></ul><p id="search-status" role="status"></p></dialog>
+<div class="docs-layout"><aside class="sidebar"><details open><summary>Documentation</summary><h3>Start here</h3><a href="../../docs/README.html">Documentation</a><a href="../../docs/recipes/basic-axes.html">Vertical, horizontal, and simultaneous axes</a><a href="../../docs/recipes/canvas.html">Opt-in canvas rendering</a><a href="../../docs/recipes/framework-lifecycle.html">SSR and framework lifecycle</a><a href="../../docs/recipes/loading-and-readiness.html">Loading and readiness</a><a href="../../docs/recipes/multi-clip-easing.html">Multi-clip timelines and easing</a><a href="../../docs/recipes/README.html">Recipes</a><a href="../../docs/recipes/responsive-and-reduced-motion.html">Responsive timelines and reduced motion</a><h3>API reference</h3><a href="../../docs/api/canvas.html">2D canvas renderer</a><a href="../../docs/api/controller.html">Scroll controller API</a><a href="../../docs/api/timeline.html">Timeline mapping API</a><a href="../../docs/api/video.html">Native video renderer</a><h3>Guides</h3><a href="../../docs/guides/accessibility.html">Accessibility</a><a href="../../docs/guides/browser-support.html">Browser support and operator validation</a><a href="../../docs/guides/demo-media.html">Demo media: sources, credits, and preparation</a><a href="../../docs/guides/documentation-site.html">Documentation site</a><a href="../../docs/guides/media-preparation.html">Media preparation</a><a href="../../docs/guides/offline.html">Downloaded bytes, frames, and offline use</a><a href="../../docs/guides/performance.html">Performance</a><a href="../../docs/guides/README.html">Guides</a><a href="../../docs/guides/releasing.html" aria-current="page">Release maintainer guide</a><h3>Project</h3><a href="../../docs/browser-validation-results.html">Browser validation results</a><a href="../../docs/troubleshooting.html">Troubleshooting</a><a href="../../docs/v1-acceptance.html">Version 1 acceptance matrix</a><a href="../../CONTRIBUTING.html">Contributing to frame-by-frame</a><a href="../../GOVERNANCE.html">Governance</a><a href="../../SUPPORT.html">Support</a><a href="../../SECURITY.html">Security Policy</a><h3>Decisions &amp; releases</h3><a href="../../docs/decisions/0001-package-foundation.html">0001. Package foundation</a><a href="../../docs/decisions/0002-timeline-mapping-contract.html">0002. Timeline mapping contract</a><a href="../../docs/decisions/0003-shared-scroll-controller.html">0003. Shared scroll controller</a><a href="../../docs/decisions/0004-native-video-renderer.html">Native video ownership and bounded seeking</a><a href="../../docs/decisions/0005-advanced-media-loading.html">Advanced media loading and readiness coordination</a><a href="../../docs/decisions/0006-responsive-preferences.html">Responsive overrides and environment preferences</a><a href="../../docs/decisions/0007-opt-in-canvas-renderer.html">Opt-in video-backed canvas renderer</a><a href="../../docs/decisions/0008-v1-contract-hardening.html">Freeze the v1 surface and activate package entries</a><a href="../../docs/decisions/0009-performance-and-supply-chain-gates.html">Enforce deterministic performance and supply-chain gates</a><a href="../../docs/decisions/0010-documentation-architecture.html">Use a task-oriented documentation architecture</a><a href="../../docs/decisions/0011-operator-browser-validation.html">Keep real-browser validation operator-only</a><a href="../../docs/decisions/0012-v1-release-governance.html">Stage version 1 releases behind explicit approval</a><a href="../../docs/decisions/0013-media-lifecycle-and-scroll-cost.html">Preserve media work and avoid unobserved scroll snapshots</a><a href="../../docs/decisions/0014-documentation-site-and-offline-media.html">Integrated documentation and application-owned offline media</a><a href="../../docs/releases/v1.0.0-rc.1.html">`@frame-by-frame/core` 1.0.0-rc.1</a><a href="../../CHANGELOG.html">Changelog</a></details></aside><main class="prose" id="main"><div class="doc-meta"><span>DEVELOPMENT DOCS · 472192a</span><a href="https://github.com/mariozenmedina/frame-by-frame/blob/472192a/docs/guides/releasing.md">View source ↗</a></div><h1 id="release-maintainer-guide"><a class="heading-anchor" href="#release-maintainer-guide">Release maintainer guide</a></h1><p>This guide is for maintainers of <code>@frame-by-frame/core</code>. Contributors do not need npm credentials and cannot publish through a pull request. The accepted policy and rationale live in <a href="../../docs/decisions/0012-v1-release-governance.html">ADR 0012</a>.</p>
+<p>Version <code>1.0.0-rc.1</code> is prepared through a focused version pull request. The pull request must set the exact version and publication date, remove the private guard, pass publishable validation, and receive explicit authorization before merge. Tagging and publication remain separate post-merge gates.</p>
+<h2 id="version-and-channel-policy"><a class="heading-anchor" href="#version-and-channel-policy">Version and channel policy</a></h2><table>
+<thead>
+<tr>
+<th>Version kind</th>
+<th>Git tag</th>
+<th>npm dist-tag</th>
+<th>GitHub Release state</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>First release candidate</td>
+<td><code>v1.0.0-rc.1</code></td>
+<td><code>next</code></td>
+<td>Prerelease</td>
+</tr>
+<tr>
+<td>Later v1 candidates</td>
+<td><code>v1.0.0-rc.N</code></td>
+<td><code>next</code></td>
+<td>Prerelease</td>
+</tr>
+<tr>
+<td>Stable v1</td>
+<td><code>v1.0.0</code></td>
+<td><code>latest</code></td>
+<td>Latest release</td>
+</tr>
+<tr>
+<td>Stable patch</td>
+<td><code>v1.0.PATCH</code></td>
+<td><code>latest</code></td>
+<td>Latest release</td>
+</tr>
+</tbody></table>
+<p>Published versions and tags are immutable. Do not create a <code>0.x</code> publication, reuse a failed version, move a published tag, or assign a prerelease to <code>latest</code>.</p>
+<h2 id="gates-shared-by-every-publication"><a class="heading-anchor" href="#gates-shared-by-every-publication">Gates shared by every publication</a></h2><p>Before preparing a version pull request:</p>
+<ul>
+<li>confirm the intended release in a public issue;</li>
+<li>confirm that every included change is merged into <code>main</code> and required checks pass;</li>
+<li>keep the public API and compatibility claims aligned with the acceptance matrix;</li>
+<li>move the relevant <code>Unreleased</code> entries into a dated version section in <a href="../../CHANGELOG.html"><code>CHANGELOG.md</code></a>;</li>
+<li>set the exact package version and remove the private guard in the version pull request;</li>
+<li>run <code>pnpm check</code>, <code>pnpm pack --dry-run</code>, and <code>git diff --check</code> without browser execution;</li>
+<li>inspect the dry-run archive for only the expected build, metadata, README, and license files;</li>
+<li>use npm CLI 11.15 or newer for staged-package review and approval; the workflow pins npm 11.18.0;</li>
+<li>confirm the npm organization, maintainer 2FA, and protected <code>npm</code> GitHub environment are available.</li>
+</ul>
+<p>The WebKit/macOS fixture evidence requested in issue #25 is recorded with its exact platform and
+browser-build boundaries. Stable <code>1.0.0</code> still requires every remaining version 1 acceptance gate,
+including the manual application and asset supplement, release-candidate device feedback, and the
+stable publication checks.</p>
+<h2 id="create-the-release-tag"><a class="heading-anchor" href="#create-the-release-tag">Create the release tag</a></h2><p>Merge the focused version pull request first. From the updated and clean <code>main</code>, create an annotated signed tag whose value exactly matches <code>package.json</code>:</p>
+<pre><code class="language-sh">git switch main
+git pull --ff-only
+git tag -s v1.0.0-rc.1 -m &quot;frame-by-frame v1.0.0-rc.1&quot;
+git push origin v1.0.0-rc.1
+</code></pre>
+<p>Replace the version for later releases. Confirm GitHub shows the tag signature as verified before dispatching publication. Merely pushing a tag does not contact npm.</p>
+<h2 id="bootstrap-the-first-npm-version"><a class="heading-anchor" href="#bootstrap-the-first-npm-version">Bootstrap the first npm version</a></h2><p>npm trusted publishing and staged publishing require an existing registry package. The first release candidate therefore uses a one-time bootstrap:</p>
+<ol>
+<li><p>Create a short-lived granular npm token with these exact boundaries:</p>
+<ul>
+<li>name it <code>frame-by-frame-rc1-bootstrap</code>;</li>
+<li>enable <strong>Bypass 2FA</strong> for the non-interactive GitHub Actions publish;</li>
+<li>under <strong>Packages and scopes</strong>, grant <strong>Read and write</strong> to only the <code>@frame-by-frame</code> scope;</li>
+<li>leave <strong>Organizations</strong> at <strong>No access</strong>, because organization permissions manage organization settings and do not grant package publication rights;</li>
+<li>use the minimum available expiration of one day and do not add an IP range, because GitHub-hosted runner addresses are not fixed for this workflow.</li>
+</ul>
+</li>
+<li><p>Add it temporarily as <code>NPM_BOOTSTRAP_TOKEN</code> in the protected GitHub <code>npm</code> environment. Never place it in repository, issue, pull-request, command output, or artifact content.</p>
+</li>
+<li><p>Dispatch <strong>Stage npm package</strong> against the signed tag. The ref and input must be identical so the workflow identity, checkout, and provenance resolve to one commit:</p>
+<pre><code class="language-sh">gh workflow run publish.yml --repo mariozenmedina/frame-by-frame --ref v1.0.0-rc.1 -f release_tag=v1.0.0-rc.1 -f npm_tag=next -f operation=bootstrap
+</code></pre>
+<p>The GitHub CLI accepts a branch or tag in <code>--ref</code>; do not dispatch this workflow from <code>main</code>.</p>
+</li>
+<li><p>Approve the protected-environment deployment and wait for all validation and the provenance-enabled publish to succeed.</p>
+</li>
+<li><p>Verify the registry version as described below before creating the GitHub prerelease.</p>
+</li>
+<li><p>In npm package settings, configure a GitHub Actions trusted publisher for <code>mariozenmedina/frame-by-frame</code>, workflow <code>publish.yml</code>, environment <code>npm</code>, allowing only staged publication.</p>
+</li>
+<li><p>Require 2FA and disallow traditional publish tokens for the package.</p>
+</li>
+<li><p>Delete the GitHub environment secret and revoke the bootstrap token.</p>
+</li>
+</ol>
+<p>The bootstrap operation must never be used after this migration. Without its temporary secret it fails closed.</p>
+<h2 id="stage-subsequent-versions"><a class="heading-anchor" href="#stage-subsequent-versions">Stage subsequent versions</a></h2><p>For every version after the bootstrap:</p>
+<ol>
+<li><p>Push and verify the signed release tag.</p>
+</li>
+<li><p>Dispatch <strong>Stage npm package</strong> against that tag, supplying the same tag as input, the correct dist-tag, and operation <code>stage</code>:</p>
+<pre><code class="language-sh">gh workflow run publish.yml --repo mariozenmedina/frame-by-frame --ref v1.0.0 -f release_tag=v1.0.0 -f npm_tag=latest -f operation=stage
+</code></pre>
+</li>
+<li><p>Approve the protected GitHub environment. The workflow uses npm trusted publishing through OIDC and retains no npm token.</p>
+</li>
+<li><p>Review the staged package before approval:</p>
+<pre><code class="language-sh">npm stage list @frame-by-frame/core
+npm stage view &lt;stage-id&gt;
+npm stage download &lt;stage-id&gt;
+</code></pre>
+</li>
+<li><p>Inspect the downloaded archive, then approve with account 2FA:</p>
+<pre><code class="language-sh">npm stage approve &lt;stage-id&gt;
+</code></pre>
+</li>
+</ol>
+<p>If any check is wrong, use <code>npm stage reject &lt;stage-id&gt;</code> instead and prepare a new version if the tagged package content must change.</p>
+<h2 id="verify-publication-and-create-the-github-release"><a class="heading-anchor" href="#verify-publication-and-create-the-github-release">Verify publication and create the GitHub Release</a></h2><p>After npm makes the version public, verify the exact version, dist-tag, integrity, and provenance on npmjs.com and with registry metadata:</p>
+<pre><code class="language-sh">npm view @frame-by-frame/core@1.0.0-rc.1 version dist.integrity dist.tarball --json
+npm dist-tag ls @frame-by-frame/core
+</code></pre>
+<p>Install the exact version into an empty consumer project and import every documented package entry. Only then create the GitHub Release from the existing signed tag. Copy the matching changelog section, link the acceptance evidence and known limitations, and mark release candidates as prereleases.</p>
+<h2 id="recovery-and-rollback"><a class="heading-anchor" href="#recovery-and-rollback">Recovery and rollback</a></h2><ul>
+<li><strong>Before npm approval:</strong> reject the staged package. The version remains available for a corrected tag only if it was never published; prefer incrementing the prerelease when package content changed.</li>
+<li><strong>Workflow failed before publication:</strong> diagnose and rerun only when the tagged package content is unchanged. Otherwise create a new version and tag.</li>
+<li><strong>Published package is defective:</strong> deprecate the affected version with a useful migration message, move an incorrect dist-tag if necessary, and publish a new patch or prerelease.</li>
+<li><strong>Security incident:</strong> follow <a href="../../SECURITY.html"><code>SECURITY.md</code></a> and npm support guidance. Unpublishing is exceptional and is not a normal rollback mechanism.</li>
+<li><strong>GitHub Release is wrong:</strong> edit its notes or mark it clearly, but never retarget the published version tag.</li>
+</ul>
+<p>Record the incident and resolution in the changelog and release issue so consumers do not need to reconstruct recovery from commit history.</p>
+</main><aside class="toc"><span class="eyebrow">On this page</span><a href="#version-and-channel-policy">Version and channel policy</a><a href="#gates-shared-by-every-publication">Gates shared by every publication</a><a href="#create-the-release-tag">Create the release tag</a><a href="#bootstrap-the-first-npm-version">Bootstrap the first npm version</a><a href="#stage-subsequent-versions">Stage subsequent versions</a><a href="#verify-publication-and-create-the-github-release">Verify publication and create the GitHub Release</a><a href="#recovery-and-rollback">Recovery and rollback</a></aside></div>
+<footer class="site-footer"><a class="brand" href="../../">frame<span class="brand-light">by</span>frame</a><p>Native scroll. Your timeline. Small core.</p><div><a href="../../docs/guides/demo-media.html">Media & credits</a><a href="../../docs/guides/offline.html">Offline guide</a><a href="../../CONTRIBUTING.html">Contribute</a></div><small>MIT library · Media CC BY 3.0 · Development preview, not a new npm release.</small></footer>
+</body></html>

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en" data-root="../../"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A small TypeScript library for scroll-driven video. Learn timelines, try native video and canvas, and build with predictable loading and cleanup.">
+<meta name="theme-color" content="#f2f0e9"><title>Browser support and operator validation · frame-by-frame</title>  <script type="module" crossorigin src="../../assets/app-DlIIDxqZ.js"></script>
+  <link rel="stylesheet" crossorigin href="../../assets/app-BZSOIl87.css">
+</head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><a class="brand" href="../../"><span class="brand-icon" aria-hidden="true">▥</span> frame<span class="brand-light">by</span>frame<span class="version">RC</span></a>
+<nav aria-label="Main navigation"><a href="../../#playground">Playground</a><a href="../../docs/recipes/basic-axes.html">Documentation</a><a href="../../docs/guides/performance.html">Performance</a><a class="github" href="https://github.com/mariozenmedina/frame-by-frame">GitHub ↗</a></nav>
+<button class="search-open" type="button">Search docs <kbd>/</kbd></button></header>
+<dialog id="search-dialog" aria-labelledby="search-title"><div class="dialog-head"><h2 id="search-title">Find your next frame.</h2><button id="search-close" aria-label="Close search">×</button></div><label for="search-input">Search the documentation</label><input id="search-input" type="search" placeholder="Try loading, canvas, Vue…" autocomplete="off"><ul id="search-results"></ul><p id="search-status" role="status"></p></dialog>
+<div class="docs-layout"><aside class="sidebar"><details open><summary>Documentation</summary><h3>Start here</h3><a href="../../docs/README.html">Documentation</a><a href="../../docs/recipes/basic-axes.html">Vertical, horizontal, and simultaneous axes</a><a href="../../docs/recipes/canvas.html">Opt-in canvas rendering</a><a href="../../docs/recipes/framework-lifecycle.html">SSR and framework lifecycle</a><a href="../../docs/recipes/loading-and-readiness.html">Loading and readiness</a><a href="../../docs/recipes/multi-clip-easing.html">Multi-clip timelines and easing</a><a href="../../docs/recipes/README.html">Recipes</a><a href="../../docs/recipes/responsive-and-reduced-motion.html">Responsive timelines and reduced motion</a><h3>API reference</h3><a href="../../docs/api/canvas.html">2D canvas renderer</a><a href="../../docs/api/controller.html">Scroll controller API</a><a href="../../docs/api/timeline.html">Timeline mapping API</a><a href="../../docs/api/video.html">Native video renderer</a><h3>Guides</h3><a href="../../docs/guides/accessibility.html">Accessibility</a><a href="../../docs/guides/browser-support.html" aria-current="page">Browser support and operator validation</a><a href="../../docs/guides/demo-media.html">Demo media: sources, credits, and preparation</a><a href="../../docs/guides/documentation-site.html">Documentation site</a><a href="../../docs/guides/media-preparation.html">Media preparation</a><a href="../../docs/guides/offline.html">Downloaded bytes, frames, and offline use</a><a href="../../docs/guides/performance.html">Performance</a><a href="../../docs/guides/README.html">Guides</a><a href="../../docs/guides/releasing.html">Release maintainer guide</a><h3>Project</h3><a href="../../docs/browser-validation-results.html">Browser validation results</a><a href="../../docs/troubleshooting.html">Troubleshooting</a><a href="../../docs/v1-acceptance.html">Version 1 acceptance matrix</a><a href="../../CONTRIBUTING.html">Contributing to frame-by-frame</a><a href="../../GOVERNANCE.html">Governance</a><a href="../../SUPPORT.html">Support</a><a href="../../SECURITY.html">Security Policy</a><h3>Decisions &amp; releases</h3><a href="../../docs/decisions/0001-package-foundation.html">0001. Package foundation</a><a href="../../docs/decisions/0002-timeline-mapping-contract.html">0002. Timeline mapping contract</a><a href="../../docs/decisions/0003-shared-scroll-controller.html">0003. Shared scroll controller</a><a href="../../docs/decisions/0004-native-video-renderer.html">Native video ownership and bounded seeking</a><a href="../../docs/decisions/0005-advanced-media-loading.html">Advanced media loading and readiness coordination</a><a href="../../docs/decisions/0006-responsive-preferences.html">Responsive overrides and environment preferences</a><a href="../../docs/decisions/0007-opt-in-canvas-renderer.html">Opt-in video-backed canvas renderer</a><a href="../../docs/decisions/0008-v1-contract-hardening.html">Freeze the v1 surface and activate package entries</a><a href="../../docs/decisions/0009-performance-and-supply-chain-gates.html">Enforce deterministic performance and supply-chain gates</a><a href="../../docs/decisions/0010-documentation-architecture.html">Use a task-oriented documentation architecture</a><a href="../../docs/decisions/0011-operator-browser-validation.html">Keep real-browser validation operator-only</a><a href="../../docs/decisions/0012-v1-release-governance.html">Stage version 1 releases behind explicit approval</a><a href="../../docs/decisions/0013-media-lifecycle-and-scroll-cost.html">Preserve media work and avoid unobserved scroll snapshots</a><a href="../../docs/decisions/0014-documentation-site-and-offline-media.html">Integrated documentation and application-owned offline media</a><a href="../../docs/releases/v1.0.0-rc.1.html">`@frame-by-frame/core` 1.0.0-rc.1</a><a href="../../CHANGELOG.html">Changelog</a></details></aside><main class="prose" id="main"><div class="doc-meta"><span>DEVELOPMENT DOCS · 472192a</span><a href="https://github.com/mariozenmedina/frame-by-frame/blob/472192a/docs/guides/browser-support.md">View source ↗</a></div><h1 id="browser-support-and-operator-validation"><a class="heading-anchor" href="#browser-support-and-operator-validation">Browser support and operator validation</a></h1><p>The package has not published a browser support matrix yet. The build targets ES2022 and the repository&#39;s browserslist uses <code>baseline widely available</code>, but a stable support claim waits for recorded results from real browsers, codecs, media assets, scrolling, and frame presentation.</p>
+<h2 id="runtime-capabilities"><a class="heading-anchor" href="#runtime-capabilities">Runtime capabilities</a></h2><table>
+<thead>
+<tr>
+<th>Capability</th>
+<th>When it is needed</th>
+<th>Package behavior or boundary</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>requestAnimationFrame</code></td>
+<td>Every mounted controller</td>
+<td>Required for coalesced scroll updates</td>
+</tr>
+<tr>
+<td><code>matchMedia</code></td>
+<td>Reduced motion and responsive breakpoints</td>
+<td>Required by mounted environment observation</td>
+</tr>
+<tr>
+<td><code>ResizeObserver</code></td>
+<td>Automatic custom-source and target resize response</td>
+<td>Optional; application code may call <code>refresh()</code></td>
+</tr>
+<tr>
+<td><code>requestVideoFrameCallback</code></td>
+<td>Native frame-presentation observation</td>
+<td>Optional; media events provide an approximation</td>
+</tr>
+<tr>
+<td><code>IntersectionObserver</code></td>
+<td><code>target-near-viewport</code> loading</td>
+<td>Required only for that trigger</td>
+</tr>
+<tr>
+<td><code>fetch</code>, <code>Blob</code>, and object URLs</td>
+<td><code>preload: &#39;full&#39;</code></td>
+<td>Required only for package-managed full-file preload</td>
+</tr>
+<tr>
+<td>Canvas 2D</td>
+<td>A canvas binding from <code>@frame-by-frame/core/canvas</code></td>
+<td>Required only by the opt-in canvas renderer</td>
+</tr>
+</tbody></table>
+<p>Node.js 22.18+ and 24.11+ are repository tooling environments, not browser runtime claims.</p>
+<h2 id="evidence-boundaries"><a class="heading-anchor" href="#evidence-boundaries">Evidence boundaries</a></h2><p>Node-based tests cover deterministic mapping, configuration, scheduling, ownership, loading state, rendering decisions, public types, package entries, and error paths with structural browser fakes. They intentionally do not claim real codec, decoder, networking, layout, intersection, or composed-frame behavior.</p>
+<p>The Playwright suite uses the real built package, a local dependency-free server with byte-range support, and repository-owned WebM/MP4 fixtures. It runs the portable scenarios in Chromium, Firefox, and WebKit, with explicit platform annotations where the bundled browser cannot provide equivalent media behavior. It is deliberately excluded from <code>pnpm check</code>, GitHub Actions, and required checks: browser installation and execution belong exclusively to the operator.</p>
+<p><a href="https://playwright.dev/docs/browsers#webkit">Playwright documents</a> substantial operating-system
+differences in media codecs and recommends WebKit on macOS for video playback closest to Safari. On
+Windows, the suite therefore skips only five WebKit cases that require native seeking and
+presentation, video-to-canvas pixels, or object-URL playback. The other nine WebKit cases still
+exercise metadata, loading policy, clip replacement, responsiveness, reduced motion, and lifecycle
+behavior.</p>
+<p>The recorded baseline combines full Chromium and Firefox passes on Windows with a full 14-scenario
+WebKit pass on macOS 14.6.1 Intel. That WebKit run used Playwright&#39;s frozen macOS 14 build 2251, so
+it validates the pinned environment rather than branded Safari, current WebKit, Apple silicon, or
+every macOS version. See the <a href="../../docs/browser-validation-results.html">exact validation record</a>.</p>
+<p>No browser result is implied by linting, type checking, building, or collecting these files.</p>
+<h2 id="operator-runbook"><a class="heading-anchor" href="#operator-runbook">Operator runbook</a></h2><h3 id="manual-local-server"><a class="heading-anchor" href="#manual-local-server">Manual local server</a></h3><p>Run <code>pnpm dev</code> from the library root to build the current library and serve the
+integrated tutorial and documentation. No sibling checkout is needed. Open the URL
+printed by Vite; use its network address to check a phone on the same LAN. The server
+binds to all network interfaces for that operator workflow. For library edits, run
+<code>pnpm build:watch</code> in a second terminal and reload after a rebuild. Restart <code>pnpm dev</code>
+after editing site templates or documentation. The launcher never opens a browser.
+See the <a href="../../docs/guides/documentation-site.html">site guide</a> for static builds and offline validation.</p>
+<p>Run <code>pnpm dev:fixture</code> to build the library and serve the existing browser fixture at
+<code>http://127.0.0.1:4173</code>. This command does not open a browser or run Playwright.
+The fixture is a test harness, not a production application; its small synthetic
+videos do not establish performance with production assets.</p>
+<p>Open the URL yourself and activate a scenario in the browser console:</p>
+<pre><code class="language-js">await window.frameByFrameFixture.setup(&#39;document&#39;);
+await window.frameByFrameFixture.ready();
+</code></pre>
+<p>Scroll the page to exercise the video. For source changes, run <code>pnpm build:watch</code>
+in a second terminal and reload the page, then activate the scenario again.
+Stop the server with Ctrl+C before running <code>pnpm test:browser</code>, which uses the same port.</p>
+<h3 id="automated-suite"><a class="heading-anchor" href="#automated-suite">Automated suite</a></h3><p>From a clean checkout of the commit being validated:</p>
+<pre><code class="language-sh">pnpm install
+pnpm exec playwright install chromium firefox webkit
+pnpm test:browser
+</code></pre>
+<p>The last command builds the package, starts the local fixture server, and runs every configured browser project. It does not contact an application server or external media host. Failure artifacts are written to ignored <code>test-results/</code> and <code>playwright-report/</code> directories.</p>
+<p>To repeat one browser while investigating a failure:</p>
+<pre><code class="language-sh">pnpm build
+pnpm exec playwright test --config playwright.config.ts --project=chromium
+</code></pre>
+<p>Replace <code>chromium</code> with <code>firefox</code> or <code>webkit</code>. Do not treat a focused pass as completion of a new
+three-browser matrix. On Windows, an expected complete local command reports 37 passes and five
+annotated WebKit skips; record it as partial evidence. Run the equivalent committed suite with the
+WebKit project on macOS to exercise those five cases:</p>
+<pre><code class="language-sh">pnpm build
+pnpm exec playwright test --config playwright.config.ts --project=webkit
+</code></pre>
+<p>The automated baseline is complete only when the full Chromium and Firefox projects pass and the
+full WebKit project passes on macOS against the same package, suite, fixtures, and server source.</p>
+<p>Record the commit, operating system, Playwright version, browser projects, command, results, and relevant artifact paths in <a href="../../docs/browser-validation-results.html">browser validation results</a>. Report a failure with the first package error, failed assertion, browser project, trace path, and sanitized console output.</p>
+<h2 id="automated-browser-scenarios"><a class="heading-anchor" href="#automated-browser-scenarios">Automated browser scenarios</a></h2><p>The operator suite covers:</p>
+<ul>
+<li>default-document vertical scrolling;</li>
+<li>custom-element horizontal scrolling;</li>
+<li>simultaneous independent axes;</li>
+<li>real native media selection, metadata, readiness, seeking, and multi-clip switching;</li>
+<li>manual, first-use, and viewport-triggered loading;</li>
+<li>full-file preload progress, object URL revocation, and in-flight abort cleanup;</li>
+<li>responsive media replacement and reduced-motion behavior;</li>
+<li>canvas decoding, drawing, pixel access, and bitmap resize;</li>
+<li>disable, enable, unload, reload, destroy, and scroll-listener cleanup.</li>
+</ul>
+<p>SSR-safe built imports remain covered by <code>pnpm test:package</code>, which runs in Node without a DOM.</p>
+<h2 id="manual-supplement"><a class="heading-anchor" href="#manual-supplement">Manual supplement</a></h2><p>Playwright does not provide one portable way to force a real hidden-document lifecycle across all three browser engines. The operator must therefore switch the fixture tab or window into and out of the background in each target browser and confirm suspension plus a synchronized <code>visibility</code> refresh on return.</p>
+<p>Before release, also validate the actual application bundler and representative production assets, codecs, CORS policy, range delivery, network conditions, and device constraints. Passing the repository fixtures cannot guarantee another encoding or host configuration.</p>
+<p>The automated fixture baseline is recorded, while the manual supplement and representative
+application, asset-hosting, and device evidence remain release concerns. Keep browser compatibility
+claims qualified and track the release-level state in the
+<a href="../../docs/v1-acceptance.html">version 1 acceptance matrix</a>.</p>
+</main><aside class="toc"><span class="eyebrow">On this page</span><a href="#runtime-capabilities">Runtime capabilities</a><a href="#evidence-boundaries">Evidence boundaries</a><a href="#operator-runbook">Operator runbook</a><a href="#automated-browser-scenarios">Automated browser scenarios</a><a href="#manual-supplement">Manual supplement</a></aside></div>
+<footer class="site-footer"><a class="brand" href="../../">frame<span class="brand-light">by</span>frame</a><p>Native scroll. Your timeline. Small core.</p><div><a href="../../docs/guides/demo-media.html">Media & credits</a><a href="../../docs/guides/offline.html">Offline guide</a><a href="../../CONTRIBUTING.html">Contribute</a></div><small>MIT library · Media CC BY 3.0 · Development preview, not a new npm release.</small></footer>
+</body></html>

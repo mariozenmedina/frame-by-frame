@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en" data-root="../../"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A small TypeScript library for scroll-driven video. Learn timelines, try native video and canvas, and build with predictable loading and cleanup.">
+<meta name="theme-color" content="#f2f0e9"><title>Performance · frame-by-frame</title>  <script type="module" crossorigin src="../../assets/app-DlIIDxqZ.js"></script>
+  <link rel="stylesheet" crossorigin href="../../assets/app-BZSOIl87.css">
+</head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><a class="brand" href="../../"><span class="brand-icon" aria-hidden="true">▥</span> frame<span class="brand-light">by</span>frame<span class="version">RC</span></a>
+<nav aria-label="Main navigation"><a href="../../#playground">Playground</a><a href="../../docs/recipes/basic-axes.html">Documentation</a><a href="../../docs/guides/performance.html">Performance</a><a class="github" href="https://github.com/mariozenmedina/frame-by-frame">GitHub ↗</a></nav>
+<button class="search-open" type="button">Search docs <kbd>/</kbd></button></header>
+<dialog id="search-dialog" aria-labelledby="search-title"><div class="dialog-head"><h2 id="search-title">Find your next frame.</h2><button id="search-close" aria-label="Close search">×</button></div><label for="search-input">Search the documentation</label><input id="search-input" type="search" placeholder="Try loading, canvas, Vue…" autocomplete="off"><ul id="search-results"></ul><p id="search-status" role="status"></p></dialog>
+<div class="docs-layout"><aside class="sidebar"><details open><summary>Documentation</summary><h3>Start here</h3><a href="../../docs/README.html">Documentation</a><a href="../../docs/recipes/basic-axes.html">Vertical, horizontal, and simultaneous axes</a><a href="../../docs/recipes/canvas.html">Opt-in canvas rendering</a><a href="../../docs/recipes/framework-lifecycle.html">SSR and framework lifecycle</a><a href="../../docs/recipes/loading-and-readiness.html">Loading and readiness</a><a href="../../docs/recipes/multi-clip-easing.html">Multi-clip timelines and easing</a><a href="../../docs/recipes/README.html">Recipes</a><a href="../../docs/recipes/responsive-and-reduced-motion.html">Responsive timelines and reduced motion</a><h3>API reference</h3><a href="../../docs/api/canvas.html">2D canvas renderer</a><a href="../../docs/api/controller.html">Scroll controller API</a><a href="../../docs/api/timeline.html">Timeline mapping API</a><a href="../../docs/api/video.html">Native video renderer</a><h3>Guides</h3><a href="../../docs/guides/accessibility.html">Accessibility</a><a href="../../docs/guides/browser-support.html">Browser support and operator validation</a><a href="../../docs/guides/demo-media.html">Demo media: sources, credits, and preparation</a><a href="../../docs/guides/documentation-site.html">Documentation site</a><a href="../../docs/guides/media-preparation.html">Media preparation</a><a href="../../docs/guides/offline.html">Downloaded bytes, frames, and offline use</a><a href="../../docs/guides/performance.html" aria-current="page">Performance</a><a href="../../docs/guides/README.html">Guides</a><a href="../../docs/guides/releasing.html">Release maintainer guide</a><h3>Project</h3><a href="../../docs/browser-validation-results.html">Browser validation results</a><a href="../../docs/troubleshooting.html">Troubleshooting</a><a href="../../docs/v1-acceptance.html">Version 1 acceptance matrix</a><a href="../../CONTRIBUTING.html">Contributing to frame-by-frame</a><a href="../../GOVERNANCE.html">Governance</a><a href="../../SUPPORT.html">Support</a><a href="../../SECURITY.html">Security Policy</a><h3>Decisions &amp; releases</h3><a href="../../docs/decisions/0001-package-foundation.html">0001. Package foundation</a><a href="../../docs/decisions/0002-timeline-mapping-contract.html">0002. Timeline mapping contract</a><a href="../../docs/decisions/0003-shared-scroll-controller.html">0003. Shared scroll controller</a><a href="../../docs/decisions/0004-native-video-renderer.html">Native video ownership and bounded seeking</a><a href="../../docs/decisions/0005-advanced-media-loading.html">Advanced media loading and readiness coordination</a><a href="../../docs/decisions/0006-responsive-preferences.html">Responsive overrides and environment preferences</a><a href="../../docs/decisions/0007-opt-in-canvas-renderer.html">Opt-in video-backed canvas renderer</a><a href="../../docs/decisions/0008-v1-contract-hardening.html">Freeze the v1 surface and activate package entries</a><a href="../../docs/decisions/0009-performance-and-supply-chain-gates.html">Enforce deterministic performance and supply-chain gates</a><a href="../../docs/decisions/0010-documentation-architecture.html">Use a task-oriented documentation architecture</a><a href="../../docs/decisions/0011-operator-browser-validation.html">Keep real-browser validation operator-only</a><a href="../../docs/decisions/0012-v1-release-governance.html">Stage version 1 releases behind explicit approval</a><a href="../../docs/decisions/0013-media-lifecycle-and-scroll-cost.html">Preserve media work and avoid unobserved scroll snapshots</a><a href="../../docs/decisions/0014-documentation-site-and-offline-media.html">Integrated documentation and application-owned offline media</a><a href="../../docs/releases/v1.0.0-rc.1.html">`@frame-by-frame/core` 1.0.0-rc.1</a><a href="../../CHANGELOG.html">Changelog</a></details></aside><main class="prose" id="main"><div class="doc-meta"><span>DEVELOPMENT DOCS · 472192a</span><a href="https://github.com/mariozenmedina/frame-by-frame/blob/472192a/docs/guides/performance.md">View source ↗</a></div><h1 id="performance"><a class="heading-anchor" href="#performance">Performance</a></h1><p><code>frame-by-frame</code> bounds scheduling work, but media decoding, transfer size, DOM layout, and canvas drawing remain application and browser costs. Measure the complete experience with production-like assets.</p>
+<h2 id="start-with-native-video"><a class="heading-anchor" href="#start-with-native-video">Start with native video</a></h2><p>Use the root video-only entry unless canvas-specific presentation is required. Native video avoids copying every presented frame into a 2D bitmap. The repository also verifies that canvas implementation code stays outside the root and explicit-video module graphs.</p>
+<p>Current gzip budgets are enforced by <code>pnpm check:bundle</code>:</p>
+<ul>
+<li>root runtime graph: at most 30 KiB;</li>
+<li>incremental canvas graph: at most 8 KiB.</li>
+</ul>
+<p>These are regression budgets, not transfer-size promises for a future published version.</p>
+<h2 id="loading-and-memory"><a class="heading-anchor" href="#loading-and-memory">Loading and memory</a></h2><ul>
+<li><code>metadata</code> is the default native hint and is a reasonable starting point.</li>
+<li><code>full</code> fetches complete encoded assets into reference-counted blobs; it does not cache decoded
+frames. Use it only when deterministic byte availability is worth the transfer and memory cost,
+and do not treat it as a general mobile-smoothness setting.</li>
+<li>Viewport, manual, and first-use triggers defer work but may expose a wait at activation.</li>
+<li>Responsive replacement does not guarantee a smaller transfer if the previous asset was already loaded.</li>
+<li>Call <code>unload()</code> for deliberately dormant media and <code>destroy()</code> when the experience ends.</li>
+</ul>
+<h2 id="scroll-and-seek-work"><a class="heading-anchor" href="#scroll-and-seek-work">Scroll and seek work</a></h2><p>The controller uses passive scroll listeners and one pending <code>requestAnimationFrame</code> per canonical source. Rapid input keeps only the latest pending media target. A small <code>seek.timeEpsilon</code> suppresses meaningless duplicate seeks; increase it only when a coarser visual response is acceptable.</p>
+<p>Avoid application listeners that perform layout writes on every <code>update</code>. When UI does not need controller state, do not mirror it into a reactive store.</p>
+<p>Unobserved scroll and media events do not build aggregate controller snapshots. A subscribed
+<code>frame</code> or <code>seekrequest</code> event still includes a complete snapshot, so subscribe only where needed
+and remove diagnostic listeners after measurement. This avoids event-allocation overhead without
+changing decoder speed or guaranteeing frame presentation.</p>
+<h2 id="canvas-cost"><a class="heading-anchor" href="#canvas-cost">Canvas cost</a></h2><p>Canvas bitmap memory and draw cost grow with width, height, and pixel ratio. Prefer a bounded
+numeric <code>pixelRatio</code> over <code>&#39;device&#39;</code> on large surfaces when the visual difference is negligible.
+Resize the CSS layout in application code, then call <code>refresh()</code> when automatic observation cannot
+see the relevant change.</p>
+<p>The canvas renderer retains its last successful bitmap during pending seeks and stages the next
+decoded frame before replacing it. Media callbacks remain the primary presentation signal; a
+bounded <code>requestAnimationFrame()</code> retry window only bridges pending-frame races. There is no
+permanent canvas render loop, so application code should not add one merely to poll the same decoder
+state.</p>
+<h2 id="measure-the-application"><a class="heading-anchor" href="#measure-the-application">Measure the application</a></h2><p>Profile with representative devices, assets, network conditions, scroll patterns, and surrounding application work. Inspect long tasks, layout, decoder behavior, memory, transferred bytes, and frame presentation. The repository uses deterministic operation-count tests rather than machine-specific timing or FPS thresholds; real-browser evidence remains a separate operator task.</p>
+<h2 id="investigate-scrubbing-and-clip-transitions"><a class="heading-anchor" href="#investigate-scrubbing-and-clip-transitions">Investigate scrubbing and clip transitions</a></h2><p>This procedure is for the operator and tracks
+<a href="https://github.com/mariozenmedina/frame-by-frame/issues/37">issue #37</a>. Agent-run Node checks do
+not complete it. Keep the same device, asset, scroll path, and network/cache conditions while
+changing one variable per comparison.</p>
+<ol>
+<li>Record the package commit, binding configuration, browser/device, codec/profile, dimensions,
+duration, frame rate, bitrate, and keyframe cadence. Record the deployed MIME, CORS, range, and
+cache behavior. Keep private or large production media outside the repository.</li>
+<li>Compare frame snapping disabled and enabled with the asset&#39;s actual FPS. Keep <code>timeEpsilon</code>
+smaller than one frame interval so adjacent frames are not intentionally suppressed.</li>
+<li>Compare native video and canvas with <code>pixelRatio: 1</code>, then the application&#39;s current ratio.
+Measure within one clip first, including reverse scroll and a final stop.</li>
+<li>Capture <code>resolution.targetTime</code>, <code>appliedTime</code>, <code>presentedTime</code>, <code>seeking</code>, and load state using
+existing events/state. Correlate <code>seekrequest</code> and <code>frame</code> times and mark superseded targets;
+one presented frame per scroll target is not guaranteed. Diagnostic subscriptions themselves
+allocate snapshots, so also compare a run with them removed.</li>
+<li>Cross each clip boundary once from a settled frame and once during a pending seek. Record
+<code>loadstart</code>, selected source, metadata/data readiness, and first presented frame for the new
+clip. Repeat with rapid direction changes at the boundary and distinguish cached and cold runs.</li>
+<li>Exercise cancellation during a full download with multiple source candidates, two controllers
+sharing an asset, responsive seek-only changes, reduced-motion disable, and document hiding.
+Check that no released owner starts fallback work and that loading UI settles on terminal errors.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Comparison</th>
+<th>Record</th>
+<th>Decision it informs</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Same clip, snapping off/on</td>
+<td>Seek count, target/presentation lag, final convergence</td>
+<td>Redundant subframe seeks versus decoder limits</td>
+</tr>
+<tr>
+<td>Native/video-backed canvas</td>
+<td>Frame delivery and main-thread work</td>
+<td>Cost of canvas copying</td>
+</tr>
+<tr>
+<td>Canvas ratio 1/current</td>
+<td>Bitmap dimensions, memory, draw cost</td>
+<td>Resolution budget</td>
+</tr>
+<tr>
+<td>Settled/pending boundary</td>
+<td>Source changes and time to first new frame</td>
+<td>Independent source-replacement cost</td>
+</tr>
+<tr>
+<td>Cold/cached media</td>
+<td>Bytes, requests, load states</td>
+<td>Delivery versus decode cost</td>
+</tr>
+</tbody></table>
+<p>Treat these comparisons as pending until the operator records results for Chrome desktop and the
+Samsung M54 consumer described in the issue. Frequent keyframes can improve random access but
+increase transfer size; choose encoding from measured trade-offs. Full preload cannot substitute
+for decoded-frame preparation. Adjacent decoders or smoothing remain separate design choices
+after these measurements, as described in
+<a href="../../docs/decisions/0013-media-lifecycle-and-scroll-cost.html">ADR 0013</a>.</p>
+</main><aside class="toc"><span class="eyebrow">On this page</span><a href="#start-with-native-video">Start with native video</a><a href="#loading-and-memory">Loading and memory</a><a href="#scroll-and-seek-work">Scroll and seek work</a><a href="#canvas-cost">Canvas cost</a><a href="#measure-the-application">Measure the application</a><a href="#investigate-scrubbing-and-clip-transitions">Investigate scrubbing and clip transitions</a></aside></div>
+<footer class="site-footer"><a class="brand" href="../../">frame<span class="brand-light">by</span>frame</a><p>Native scroll. Your timeline. Small core.</p><div><a href="../../docs/guides/demo-media.html">Media & credits</a><a href="../../docs/guides/offline.html">Offline guide</a><a href="../../CONTRIBUTING.html">Contribute</a></div><small>MIT library · Media CC BY 3.0 · Development preview, not a new npm release.</small></footer>
+</body></html>

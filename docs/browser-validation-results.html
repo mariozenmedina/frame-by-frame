@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en" data-root="../"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A small TypeScript library for scroll-driven video. Learn timelines, try native video and canvas, and build with predictable loading and cleanup.">
+<meta name="theme-color" content="#f2f0e9"><title>Browser validation results · frame-by-frame</title>  <script type="module" crossorigin src="../assets/app-DlIIDxqZ.js"></script>
+  <link rel="stylesheet" crossorigin href="../assets/app-BZSOIl87.css">
+</head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><a class="brand" href="../"><span class="brand-icon" aria-hidden="true">▥</span> frame<span class="brand-light">by</span>frame<span class="version">RC</span></a>
+<nav aria-label="Main navigation"><a href="../#playground">Playground</a><a href="../docs/recipes/basic-axes.html">Documentation</a><a href="../docs/guides/performance.html">Performance</a><a class="github" href="https://github.com/mariozenmedina/frame-by-frame">GitHub ↗</a></nav>
+<button class="search-open" type="button">Search docs <kbd>/</kbd></button></header>
+<dialog id="search-dialog" aria-labelledby="search-title"><div class="dialog-head"><h2 id="search-title">Find your next frame.</h2><button id="search-close" aria-label="Close search">×</button></div><label for="search-input">Search the documentation</label><input id="search-input" type="search" placeholder="Try loading, canvas, Vue…" autocomplete="off"><ul id="search-results"></ul><p id="search-status" role="status"></p></dialog>
+<div class="docs-layout"><aside class="sidebar"><details open><summary>Documentation</summary><h3>Start here</h3><a href="../docs/README.html">Documentation</a><a href="../docs/recipes/basic-axes.html">Vertical, horizontal, and simultaneous axes</a><a href="../docs/recipes/canvas.html">Opt-in canvas rendering</a><a href="../docs/recipes/framework-lifecycle.html">SSR and framework lifecycle</a><a href="../docs/recipes/loading-and-readiness.html">Loading and readiness</a><a href="../docs/recipes/multi-clip-easing.html">Multi-clip timelines and easing</a><a href="../docs/recipes/README.html">Recipes</a><a href="../docs/recipes/responsive-and-reduced-motion.html">Responsive timelines and reduced motion</a><h3>API reference</h3><a href="../docs/api/canvas.html">2D canvas renderer</a><a href="../docs/api/controller.html">Scroll controller API</a><a href="../docs/api/timeline.html">Timeline mapping API</a><a href="../docs/api/video.html">Native video renderer</a><h3>Guides</h3><a href="../docs/guides/accessibility.html">Accessibility</a><a href="../docs/guides/browser-support.html">Browser support and operator validation</a><a href="../docs/guides/demo-media.html">Demo media: sources, credits, and preparation</a><a href="../docs/guides/documentation-site.html">Documentation site</a><a href="../docs/guides/media-preparation.html">Media preparation</a><a href="../docs/guides/offline.html">Downloaded bytes, frames, and offline use</a><a href="../docs/guides/performance.html">Performance</a><a href="../docs/guides/README.html">Guides</a><a href="../docs/guides/releasing.html">Release maintainer guide</a><h3>Project</h3><a href="../docs/browser-validation-results.html" aria-current="page">Browser validation results</a><a href="../docs/troubleshooting.html">Troubleshooting</a><a href="../docs/v1-acceptance.html">Version 1 acceptance matrix</a><a href="../CONTRIBUTING.html">Contributing to frame-by-frame</a><a href="../GOVERNANCE.html">Governance</a><a href="../SUPPORT.html">Support</a><a href="../SECURITY.html">Security Policy</a><h3>Decisions &amp; releases</h3><a href="../docs/decisions/0001-package-foundation.html">0001. Package foundation</a><a href="../docs/decisions/0002-timeline-mapping-contract.html">0002. Timeline mapping contract</a><a href="../docs/decisions/0003-shared-scroll-controller.html">0003. Shared scroll controller</a><a href="../docs/decisions/0004-native-video-renderer.html">Native video ownership and bounded seeking</a><a href="../docs/decisions/0005-advanced-media-loading.html">Advanced media loading and readiness coordination</a><a href="../docs/decisions/0006-responsive-preferences.html">Responsive overrides and environment preferences</a><a href="../docs/decisions/0007-opt-in-canvas-renderer.html">Opt-in video-backed canvas renderer</a><a href="../docs/decisions/0008-v1-contract-hardening.html">Freeze the v1 surface and activate package entries</a><a href="../docs/decisions/0009-performance-and-supply-chain-gates.html">Enforce deterministic performance and supply-chain gates</a><a href="../docs/decisions/0010-documentation-architecture.html">Use a task-oriented documentation architecture</a><a href="../docs/decisions/0011-operator-browser-validation.html">Keep real-browser validation operator-only</a><a href="../docs/decisions/0012-v1-release-governance.html">Stage version 1 releases behind explicit approval</a><a href="../docs/decisions/0013-media-lifecycle-and-scroll-cost.html">Preserve media work and avoid unobserved scroll snapshots</a><a href="../docs/decisions/0014-documentation-site-and-offline-media.html">Integrated documentation and application-owned offline media</a><a href="../docs/releases/v1.0.0-rc.1.html">`@frame-by-frame/core` 1.0.0-rc.1</a><a href="../CHANGELOG.html">Changelog</a></details></aside><main class="prose" id="main"><div class="doc-meta"><span>DEVELOPMENT DOCS · 472192a</span><a href="https://github.com/mariozenmedina/frame-by-frame/blob/472192a/docs/browser-validation-results.md">View source ↗</a></div><h1 id="browser-validation-results"><a class="heading-anchor" href="#browser-validation-results">Browser validation results</a></h1><ul>
+<li>Status: <strong>Automated matrix complete; manual supplement pending</strong></li>
+<li>Dates: 2026-07-18</li>
+<li>Revisions:<ul>
+<li>Windows: <code>29e50eeaddae78e4ef75cd5708e3fefe0e2f9a95</code></li>
+<li>macOS: <code>9acad7c8af34a76671ffe0979be727979e7cbc6a</code></li>
+</ul>
+</li>
+<li>Operators:<ul>
+<li>Windows: Mário Veronesi Medina</li>
+<li>macOS: <a href="https://github.com/DwayneSamuels">Dwayne Samuels</a></li>
+</ul>
+</li>
+<li>Operating systems:<ul>
+<li>Windows Professional 25H2 (build 26200.8655, x64)</li>
+<li>macOS 14.6.1 (build 23G93, Intel x86_64)</li>
+</ul>
+</li>
+<li>Playwright: <code>1.61.1</code></li>
+</ul>
+<p>This record contains operator-observed evidence against a committed revision. Investigation runs with uncommitted harness changes are not release evidence.</p>
+<p>The Windows revision is the browser-suite branch head; the macOS revision is its merge commit. The
+only tree difference between them is this result document, so the package source, browser suite,
+fixtures, and server under test are identical.</p>
+<h2 id="automated-matrix"><a class="heading-anchor" href="#automated-matrix">Automated matrix</a></h2><table>
+<thead>
+<tr>
+<th>Project</th>
+<th>Operating system</th>
+<th>Scope</th>
+<th>Result</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Chromium</td>
+<td>Windows</td>
+<td>Full project</td>
+<td>Pass</td>
+<td>14 passed; no failures or flaky results</td>
+</tr>
+<tr>
+<td>Firefox</td>
+<td>Windows</td>
+<td>Full project</td>
+<td>Pass</td>
+<td>14 passed; no failures or flaky results</td>
+</tr>
+<tr>
+<td>WebKit</td>
+<td>Windows</td>
+<td>Nine cases outside native media presentation</td>
+<td>Partial</td>
+<td>9 passed; 5 annotated platform skips</td>
+</tr>
+<tr>
+<td>WebKit</td>
+<td>macOS</td>
+<td>Full project, including the five presentation cases</td>
+<td>Pass</td>
+<td>14 passed; no failures or flaky results</td>
+</tr>
+</tbody></table>
+<p>The automated baseline is complete: Chromium and Firefox passed their full projects on Windows, and
+WebKit passed its full project on macOS against the equivalent merged browser-suite source. The
+Windows WebKit result remains partial platform evidence and is not presented as a WebKit pass.</p>
+<p>The Windows run completed all 42 collected cases in 19.6 seconds with 37 passes, five skips, zero failures, and zero flaky results. The annotated WebKit skips cover the three native seek/presentation cases, video-to-canvas pixel drawing, and object-URL playback after full preload. Playwright&#39;s last-run status was <code>passed</code>; generated reports remain ignored and are not versioned.</p>
+<h2 id="webkitmacos-evidence"><a class="heading-anchor" href="#webkitmacos-evidence">WebKit/macOS evidence</a></h2><p><a href="https://github.com/DwayneSamuels">Dwayne Samuels</a> ran the full WebKit project with:</p>
+<ul>
+<li>Node.js <code>22.19.0</code>;</li>
+<li>pnpm <code>11.5.3</code>;</li>
+<li>Playwright <code>1.61.1</code>;</li>
+<li>WebKit build 2251 (<code>webkit_mac14_special-2251</code>).</li>
+</ul>
+<p>The commands were:</p>
+<pre><code class="language-sh">pnpm install --frozen-lockfile
+pnpm exec playwright install webkit
+pnpm build
+pnpm exec playwright test --config playwright.config.ts --project=webkit
+</code></pre>
+<p>All 14 scenarios passed in 22.3 seconds with zero skips, failures, or flaky results. The run covered
+media readiness and loading, source switching, full-preload object URLs, abort and destroy cleanup,
+responsive media replacement, reduced motion, canvas resize and lifecycle, and vertical and
+horizontal scroll mapping.</p>
+<p>Playwright warned that macOS 14 uses a frozen WebKit build that no longer receives updates. The
+result validates this pinned Playwright environment; it does not claim branded Safari coverage,
+current WebKit coverage, Apple silicon coverage, or compatibility with every macOS version. No
+generated browser artifacts were committed.</p>
+<h2 id="manual-supplement"><a class="heading-anchor" href="#manual-supplement">Manual supplement</a></h2><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Chromium hidden-document suspension and restoration</td>
+<td>Not run</td>
+<td></td>
+</tr>
+<tr>
+<td>Firefox hidden-document suspension and restoration</td>
+<td>Not run</td>
+<td></td>
+</tr>
+<tr>
+<td>WebKit hidden-document suspension and restoration</td>
+<td>Not run</td>
+<td></td>
+</tr>
+<tr>
+<td>Actual application bundler and SSR integration</td>
+<td>Not run</td>
+<td></td>
+</tr>
+<tr>
+<td>Representative production media, CORS, and range server</td>
+<td>Not run</td>
+<td></td>
+</tr>
+<tr>
+<td>Reduced-motion fallback remains understandable</td>
+<td>Not run</td>
+<td></td>
+</tr>
+</tbody></table>
+<h2 id="recording-a-run"><a class="heading-anchor" href="#recording-a-run">Recording a run</a></h2><ol>
+<li>Add the tested revision, date, operator, exact operating system, architecture, Node.js, pnpm,
+Playwright, and browser build.</li>
+<li>Keep native Linux, WSL, and container runs as separate environments.</li>
+<li>Mark each automated row <code>Pass</code>, <code>Partial</code>, or <code>Fail</code>; include skips, the failed test, and artifact
+paths when applicable.</li>
+<li>Complete the manual supplement without inferring one browser&#39;s result from another.</li>
+<li>Preserve codec, CORS, network, or asset limitations in Notes rather than broadening the
+compatibility claim.</li>
+<li>Update the <a href="../docs/v1-acceptance.html">version 1 acceptance matrix</a> only after the corresponding evidence
+is complete.</li>
+</ol>
+</main><aside class="toc"><span class="eyebrow">On this page</span><a href="#automated-matrix">Automated matrix</a><a href="#webkitmacos-evidence">WebKit/macOS evidence</a><a href="#manual-supplement">Manual supplement</a><a href="#recording-a-run">Recording a run</a></aside></div>
+<footer class="site-footer"><a class="brand" href="../">frame<span class="brand-light">by</span>frame</a><p>Native scroll. Your timeline. Small core.</p><div><a href="../docs/guides/demo-media.html">Media & credits</a><a href="../docs/guides/offline.html">Offline guide</a><a href="../CONTRIBUTING.html">Contribute</a></div><small>MIT library · Media CC BY 3.0 · Development preview, not a new npm release.</small></footer>
+</body></html>

@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en" data-root="./"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A small TypeScript library for scroll-driven video. Learn timelines, try native video and canvas, and build with predictable loading and cleanup.">
+<meta name="theme-color" content="#f2f0e9"><title>Contributing to frame-by-frame · frame-by-frame</title>  <script type="module" crossorigin src="./assets/app-DlIIDxqZ.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/app-BZSOIl87.css">
+</head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><a class="brand" href="./"><span class="brand-icon" aria-hidden="true">▥</span> frame<span class="brand-light">by</span>frame<span class="version">RC</span></a>
+<nav aria-label="Main navigation"><a href="./#playground">Playground</a><a href="./docs/recipes/basic-axes.html">Documentation</a><a href="./docs/guides/performance.html">Performance</a><a class="github" href="https://github.com/mariozenmedina/frame-by-frame">GitHub ↗</a></nav>
+<button class="search-open" type="button">Search docs <kbd>/</kbd></button></header>
+<dialog id="search-dialog" aria-labelledby="search-title"><div class="dialog-head"><h2 id="search-title">Find your next frame.</h2><button id="search-close" aria-label="Close search">×</button></div><label for="search-input">Search the documentation</label><input id="search-input" type="search" placeholder="Try loading, canvas, Vue…" autocomplete="off"><ul id="search-results"></ul><p id="search-status" role="status"></p></dialog>
+<div class="docs-layout"><aside class="sidebar"><details open><summary>Documentation</summary><h3>Start here</h3><a href="./docs/README.html">Documentation</a><a href="./docs/recipes/basic-axes.html">Vertical, horizontal, and simultaneous axes</a><a href="./docs/recipes/canvas.html">Opt-in canvas rendering</a><a href="./docs/recipes/framework-lifecycle.html">SSR and framework lifecycle</a><a href="./docs/recipes/loading-and-readiness.html">Loading and readiness</a><a href="./docs/recipes/multi-clip-easing.html">Multi-clip timelines and easing</a><a href="./docs/recipes/README.html">Recipes</a><a href="./docs/recipes/responsive-and-reduced-motion.html">Responsive timelines and reduced motion</a><h3>API reference</h3><a href="./docs/api/canvas.html">2D canvas renderer</a><a href="./docs/api/controller.html">Scroll controller API</a><a href="./docs/api/timeline.html">Timeline mapping API</a><a href="./docs/api/video.html">Native video renderer</a><h3>Guides</h3><a href="./docs/guides/accessibility.html">Accessibility</a><a href="./docs/guides/browser-support.html">Browser support and operator validation</a><a href="./docs/guides/demo-media.html">Demo media: sources, credits, and preparation</a><a href="./docs/guides/documentation-site.html">Documentation site</a><a href="./docs/guides/media-preparation.html">Media preparation</a><a href="./docs/guides/offline.html">Downloaded bytes, frames, and offline use</a><a href="./docs/guides/performance.html">Performance</a><a href="./docs/guides/README.html">Guides</a><a href="./docs/guides/releasing.html">Release maintainer guide</a><h3>Project</h3><a href="./docs/browser-validation-results.html">Browser validation results</a><a href="./docs/troubleshooting.html">Troubleshooting</a><a href="./docs/v1-acceptance.html">Version 1 acceptance matrix</a><a href="./CONTRIBUTING.html" aria-current="page">Contributing to frame-by-frame</a><a href="./GOVERNANCE.html">Governance</a><a href="./SUPPORT.html">Support</a><a href="./SECURITY.html">Security Policy</a><h3>Decisions &amp; releases</h3><a href="./docs/decisions/0001-package-foundation.html">0001. Package foundation</a><a href="./docs/decisions/0002-timeline-mapping-contract.html">0002. Timeline mapping contract</a><a href="./docs/decisions/0003-shared-scroll-controller.html">0003. Shared scroll controller</a><a href="./docs/decisions/0004-native-video-renderer.html">Native video ownership and bounded seeking</a><a href="./docs/decisions/0005-advanced-media-loading.html">Advanced media loading and readiness coordination</a><a href="./docs/decisions/0006-responsive-preferences.html">Responsive overrides and environment preferences</a><a href="./docs/decisions/0007-opt-in-canvas-renderer.html">Opt-in video-backed canvas renderer</a><a href="./docs/decisions/0008-v1-contract-hardening.html">Freeze the v1 surface and activate package entries</a><a href="./docs/decisions/0009-performance-and-supply-chain-gates.html">Enforce deterministic performance and supply-chain gates</a><a href="./docs/decisions/0010-documentation-architecture.html">Use a task-oriented documentation architecture</a><a href="./docs/decisions/0011-operator-browser-validation.html">Keep real-browser validation operator-only</a><a href="./docs/decisions/0012-v1-release-governance.html">Stage version 1 releases behind explicit approval</a><a href="./docs/decisions/0013-media-lifecycle-and-scroll-cost.html">Preserve media work and avoid unobserved scroll snapshots</a><a href="./docs/decisions/0014-documentation-site-and-offline-media.html">Integrated documentation and application-owned offline media</a><a href="./docs/releases/v1.0.0-rc.1.html">`@frame-by-frame/core` 1.0.0-rc.1</a><a href="./CHANGELOG.html">Changelog</a></details></aside><main class="prose" id="main"><div class="doc-meta"><span>DEVELOPMENT DOCS · 472192a</span><a href="https://github.com/mariozenmedina/frame-by-frame/blob/472192a/CONTRIBUTING.md">View source ↗</a></div><h1 id="contributing-to-frame-by-frame"><a class="heading-anchor" href="#contributing-to-frame-by-frame">Contributing to frame-by-frame</a></h1><p>Thank you for considering a contribution. <code>frame-by-frame</code> is built as a focused, framework-agnostic core with public design rationale and a low-friction contribution model.</p>
+<h2 id="before-you-start"><a class="heading-anchor" href="#before-you-start">Before you start</a></h2><ul>
+<li>Read the <a href="./CODE_OF_CONDUCT.html">Code of Conduct</a>.</li>
+<li>Use the <a href="./docs/README.html">documentation map</a> and search existing issues and pull requests.</li>
+<li>Use the provided issue forms for bugs and feature proposals.</li>
+<li>Follow <a href="./SECURITY.html">SECURITY.md</a> for vulnerabilities and the private instructions in the Code of Conduct for sensitive conduct reports.</li>
+<li>Keep project communication, code, tests, commit messages, and public documentation in English.</li>
+</ul>
+<h2 id="project-scope"><a class="heading-anchor" href="#project-scope">Project scope</a></h2><p>Contributions should support deterministic scroll-to-video mapping, predictable lifecycle behavior, bounded browser work, strong TypeScript contracts, accessibility, and framework independence.</p>
+<p>The core must not gain a runtime dependency on Vue, React, or another frontend framework. The documentation site under <code>site/</code> uses the current library build with plain JavaScript. Framework lifecycle recipes remain in <code>docs/recipes/</code>.</p>
+<p>The project is not a general-purpose video player, encoder, streaming implementation, scroll hijacker, or guarantee of exact frame presentation for every codec and browser.</p>
+<h2 id="propose-significant-changes-first"><a class="heading-anchor" href="#propose-significant-changes-first">Propose significant changes first</a></h2><p>Open an issue before investing in a change that affects:</p>
+<ul>
+<li>public API or TypeScript types;</li>
+<li>package exports or browser compatibility;</li>
+<li>lifecycle, scheduling, or cleanup guarantees;</li>
+<li>loading, caching, or renderer ownership;</li>
+<li>accessibility defaults;</li>
+<li>bundle budgets or required repository gates;</li>
+<li>version 1 scope.</li>
+</ul>
+<p>Describe the problem, observable behavior, alternatives, trade-offs, and compatibility impact. Wait for accepted direction before implementation. Small documentation corrections and clearly scoped test improvements may go directly to a pull request.</p>
+<h2 id="repository-map"><a class="heading-anchor" href="#repository-map">Repository map</a></h2><table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>src/core/</code></td>
+<td>Controller lifecycle, configuration, state, and events</td>
+</tr>
+<tr>
+<td><code>src/mapping/</code></td>
+<td>Pure deterministic scroll-to-time mapping</td>
+</tr>
+<tr>
+<td><code>src/media/</code></td>
+<td>Native video, loading/cache, targets, and opt-in canvas rendering</td>
+</tr>
+<tr>
+<td><code>src/responsive/</code></td>
+<td>Media-query, resize, visibility, and preference observation</td>
+</tr>
+<tr>
+<td><code>src/scroll/</code></td>
+<td>Scroll-source resolution and shared frame scheduling</td>
+</tr>
+<tr>
+<td><code>tests/</code></td>
+<td>Runtime, package, performance-invariant, and public type tests</td>
+</tr>
+<tr>
+<td><code>docs/api/</code></td>
+<td>Exact public contracts</td>
+</tr>
+<tr>
+<td><code>docs/recipes/</code></td>
+<td>Focused integration patterns</td>
+</tr>
+<tr>
+<td><code>docs/guides/</code></td>
+<td>Operational and product guidance</td>
+</tr>
+<tr>
+<td><code>docs/decisions/</code></td>
+<td>Accepted architecture decisions</td>
+</tr>
+<tr>
+<td><code>scripts/</code></td>
+<td>Dependency-free repository validation</td>
+</tr>
+<tr>
+<td><code>.github/</code></td>
+<td>CI, security automation, and contribution templates</td>
+</tr>
+</tbody></table>
+<p>Private maintainer planning is intentionally outside the public repository contract.</p>
+<h2 id="development-workflow"><a class="heading-anchor" href="#development-workflow">Development workflow</a></h2><p>Use Node.js 24 LTS and pnpm 11. CI also validates the supported Node.js 22 line.</p>
+<pre><code class="language-sh">pnpm install
+pnpm check
+</code></pre>
+<p><code>pnpm check</code> is the required local gate. Use focused commands while iterating:</p>
+<p>For the documentation site, use <code>pnpm dev</code> and also run <code>pnpm check:site</code> before submitting
+site changes. This validates the static build and offline byte-range behavior in Node; it does
+not run a browser. See the <a href="./docs/guides/documentation-site.html">site guide</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Change</th>
+<th>Minimum focused validation before <code>pnpm check</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Markdown or contribution templates</td>
+<td><code>pnpm format:check</code> and <code>pnpm check:docs</code></td>
+</tr>
+<tr>
+<td>Runtime behavior</td>
+<td><code>pnpm test:run</code>, <code>pnpm typecheck</code>, and <code>pnpm lint</code></td>
+</tr>
+<tr>
+<td>Public types or entries</td>
+<td><code>pnpm typecheck</code>, <code>pnpm build</code>, and <code>pnpm test:package</code></td>
+</tr>
+<tr>
+<td>Performance-sensitive or renderer isolation</td>
+<td><code>pnpm test:coverage</code> and <code>pnpm check:bundle</code></td>
+</tr>
+<tr>
+<td>Package metadata or emitted output</td>
+<td><code>pnpm build</code> and <code>pnpm test:package</code></td>
+</tr>
+</tbody></table>
+<p>Formatting fixes may be applied with <code>pnpm format</code>. Browser validation is an explicit operator task; contributors should document manual environments and results when a change depends on real media behavior.</p>
+<p>The prepared browser suite is intentionally outside <code>pnpm check</code> and CI. Only the operator installs browser binaries and runs <code>pnpm test:browser</code>; see the <a href="./docs/guides/browser-support.html">browser validation runbook</a>. Contributors may use Node gates to type-check and lint browser-suite changes, but must not report those gates as browser results.</p>
+<h2 id="tests-and-compatibility"><a class="heading-anchor" href="#tests-and-compatibility">Tests and compatibility</a></h2><p>Every implementation pull request should:</p>
+<ul>
+<li>include focused tests for new or changed behavior;</li>
+<li>preserve SSR-safe imports and framework independence;</li>
+<li>cover cleanup and failure paths for newly owned resources;</li>
+<li>use deterministic assertions instead of machine-specific elapsed-time or FPS thresholds;</li>
+<li>update public types and type tests together;</li>
+<li>avoid unrelated refactors.</li>
+</ul>
+<p>Do not weaken coverage, bundle, dependency, or code-scanning gates to make a change pass. A threshold change requires public rationale and maintainer agreement.</p>
+<h2 id="documentation-standards"><a class="heading-anchor" href="#documentation-standards">Documentation standards</a></h2><p>Update documentation in the same pull request whenever observable behavior changes.</p>
+<ul>
+<li>Keep the root README concise; add task-oriented detail to <code>docs/</code>.</li>
+<li>Put copyable integration patterns in <code>docs/recipes/</code>, operational advice in <code>docs/guides/</code>, and exact behavior in <code>docs/api/</code>.</li>
+<li>Record durable architectural trade-offs in <code>docs/decisions/</code> with the next numbered ADR.</li>
+<li>Use relative links for files inside the repository and run <code>pnpm check:docs</code>.</li>
+<li>Use tested names and defaults. Clearly label unreleased, pending, approximate, or browser-dependent behavior.</li>
+<li>Do not promise performance numbers, exact frame presentation, browser support, or release availability without accepted evidence.</li>
+</ul>
+<h2 id="pull-requests"><a class="heading-anchor" href="#pull-requests">Pull requests</a></h2><p>Keep each pull request small enough to review. Complete the template, link its issue when applicable, explain the user-visible outcome, list validation commands, and call out compatibility, accessibility, performance, loading, and cleanup impact.</p>
+<p>Maintainers may request changes, ask for a proposal to be split, or decline work outside the project scope. Significant decisions include a public rationale under the <a href="./GOVERNANCE.html">governance model</a>.</p>
+<p>Contributors do not need to edit <code>CHANGELOG.md</code> or carry release-tool metadata in each pull request. Maintainers curate user-facing entries during a focused release change. Package versions, signed tags, npm publication, and GitHub Releases follow the <a href="./docs/guides/releasing.html">release maintainer guide</a>.</p>
+<h2 id="licensing-contributions"><a class="heading-anchor" href="#licensing-contributions">Licensing contributions</a></h2><p>This project uses the MIT License. By submitting a contribution, you agree that it may be distributed under the same license. The project does not currently require a Contributor License Agreement or Developer Certificate of Origin sign-off.</p>
+</main><aside class="toc"><span class="eyebrow">On this page</span><a href="#before-you-start">Before you start</a><a href="#project-scope">Project scope</a><a href="#propose-significant-changes-first">Propose significant changes first</a><a href="#repository-map">Repository map</a><a href="#development-workflow">Development workflow</a><a href="#tests-and-compatibility">Tests and compatibility</a><a href="#documentation-standards">Documentation standards</a><a href="#pull-requests">Pull requests</a><a href="#licensing-contributions">Licensing contributions</a></aside></div>
+<footer class="site-footer"><a class="brand" href="./">frame<span class="brand-light">by</span>frame</a><p>Native scroll. Your timeline. Small core.</p><div><a href="./docs/guides/demo-media.html">Media & credits</a><a href="./docs/guides/offline.html">Offline guide</a><a href="./CONTRIBUTING.html">Contribute</a></div><small>MIT library · Media CC BY 3.0 · Development preview, not a new npm release.</small></footer>
+</body></html>

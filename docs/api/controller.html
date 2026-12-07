@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en" data-root="../../"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A small TypeScript library for scroll-driven video. Learn timelines, try native video and canvas, and build with predictable loading and cleanup.">
+<meta name="theme-color" content="#f2f0e9"><title>Scroll controller API · frame-by-frame</title>  <script type="module" crossorigin src="../../assets/app-DlIIDxqZ.js"></script>
+  <link rel="stylesheet" crossorigin href="../../assets/app-BZSOIl87.css">
+</head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><a class="brand" href="../../"><span class="brand-icon" aria-hidden="true">▥</span> frame<span class="brand-light">by</span>frame<span class="version">RC</span></a>
+<nav aria-label="Main navigation"><a href="../../#playground">Playground</a><a href="../../docs/recipes/basic-axes.html">Documentation</a><a href="../../docs/guides/performance.html">Performance</a><a class="github" href="https://github.com/mariozenmedina/frame-by-frame">GitHub ↗</a></nav>
+<button class="search-open" type="button">Search docs <kbd>/</kbd></button></header>
+<dialog id="search-dialog" aria-labelledby="search-title"><div class="dialog-head"><h2 id="search-title">Find your next frame.</h2><button id="search-close" aria-label="Close search">×</button></div><label for="search-input">Search the documentation</label><input id="search-input" type="search" placeholder="Try loading, canvas, Vue…" autocomplete="off"><ul id="search-results"></ul><p id="search-status" role="status"></p></dialog>
+<div class="docs-layout"><aside class="sidebar"><details open><summary>Documentation</summary><h3>Start here</h3><a href="../../docs/README.html">Documentation</a><a href="../../docs/recipes/basic-axes.html">Vertical, horizontal, and simultaneous axes</a><a href="../../docs/recipes/canvas.html">Opt-in canvas rendering</a><a href="../../docs/recipes/framework-lifecycle.html">SSR and framework lifecycle</a><a href="../../docs/recipes/loading-and-readiness.html">Loading and readiness</a><a href="../../docs/recipes/multi-clip-easing.html">Multi-clip timelines and easing</a><a href="../../docs/recipes/README.html">Recipes</a><a href="../../docs/recipes/responsive-and-reduced-motion.html">Responsive timelines and reduced motion</a><h3>API reference</h3><a href="../../docs/api/canvas.html">2D canvas renderer</a><a href="../../docs/api/controller.html" aria-current="page">Scroll controller API</a><a href="../../docs/api/timeline.html">Timeline mapping API</a><a href="../../docs/api/video.html">Native video renderer</a><h3>Guides</h3><a href="../../docs/guides/accessibility.html">Accessibility</a><a href="../../docs/guides/browser-support.html">Browser support and operator validation</a><a href="../../docs/guides/demo-media.html">Demo media: sources, credits, and preparation</a><a href="../../docs/guides/documentation-site.html">Documentation site</a><a href="../../docs/guides/media-preparation.html">Media preparation</a><a href="../../docs/guides/offline.html">Downloaded bytes, frames, and offline use</a><a href="../../docs/guides/performance.html">Performance</a><a href="../../docs/guides/README.html">Guides</a><a href="../../docs/guides/releasing.html">Release maintainer guide</a><h3>Project</h3><a href="../../docs/browser-validation-results.html">Browser validation results</a><a href="../../docs/troubleshooting.html">Troubleshooting</a><a href="../../docs/v1-acceptance.html">Version 1 acceptance matrix</a><a href="../../CONTRIBUTING.html">Contributing to frame-by-frame</a><a href="../../GOVERNANCE.html">Governance</a><a href="../../SUPPORT.html">Support</a><a href="../../SECURITY.html">Security Policy</a><h3>Decisions &amp; releases</h3><a href="../../docs/decisions/0001-package-foundation.html">0001. Package foundation</a><a href="../../docs/decisions/0002-timeline-mapping-contract.html">0002. Timeline mapping contract</a><a href="../../docs/decisions/0003-shared-scroll-controller.html">0003. Shared scroll controller</a><a href="../../docs/decisions/0004-native-video-renderer.html">Native video ownership and bounded seeking</a><a href="../../docs/decisions/0005-advanced-media-loading.html">Advanced media loading and readiness coordination</a><a href="../../docs/decisions/0006-responsive-preferences.html">Responsive overrides and environment preferences</a><a href="../../docs/decisions/0007-opt-in-canvas-renderer.html">Opt-in video-backed canvas renderer</a><a href="../../docs/decisions/0008-v1-contract-hardening.html">Freeze the v1 surface and activate package entries</a><a href="../../docs/decisions/0009-performance-and-supply-chain-gates.html">Enforce deterministic performance and supply-chain gates</a><a href="../../docs/decisions/0010-documentation-architecture.html">Use a task-oriented documentation architecture</a><a href="../../docs/decisions/0011-operator-browser-validation.html">Keep real-browser validation operator-only</a><a href="../../docs/decisions/0012-v1-release-governance.html">Stage version 1 releases behind explicit approval</a><a href="../../docs/decisions/0013-media-lifecycle-and-scroll-cost.html">Preserve media work and avoid unobserved scroll snapshots</a><a href="../../docs/decisions/0014-documentation-site-and-offline-media.html">Integrated documentation and application-owned offline media</a><a href="../../docs/releases/v1.0.0-rc.1.html">`@frame-by-frame/core` 1.0.0-rc.1</a><a href="../../CHANGELOG.html">Changelog</a></details></aside><main class="prose" id="main"><div class="doc-meta"><span>DEVELOPMENT DOCS · 472192a</span><a href="https://github.com/mariozenmedina/frame-by-frame/blob/472192a/docs/api/controller.md">View source ↗</a></div><h1 id="scroll-controller-api"><a class="heading-anchor" href="#scroll-controller-api">Scroll controller API</a></h1><p><code>createFrameByFrame()</code> connects browser scroll coordinates to deterministic video timelines. It owns source observation, animation-frame scheduling, media targets, renderer lifecycle, state, and events.</p>
+<blockquote>
+<p>[!IMPORTANT]
+This document describes the <code>1.0.0-rc.1</code> contract. The v1 surface is frozen for candidate feedback, but corrections found before stable <code>1.0.0</code> will be documented explicitly.</p>
+</blockquote>
+<h2 id="example"><a class="heading-anchor" href="#example">Example</a></h2><pre><code class="language-ts">import { createFrameByFrame } from &#39;@frame-by-frame/core&#39;;
+
+const controller = createFrameByFrame({
+  source: () =&gt; document.querySelector&lt;HTMLElement&gt;(&#39;#scroller&#39;),
+  axes: {
+    x: {
+      bindings: [
+        {
+          id: &#39;gallery&#39;,
+          target: &#39;#gallery-video&#39;,
+          clips: [{ id: &#39;wide-shot&#39;, sources: [{ src: &#39;/wide-shot.mp4&#39; }] }],
+          segments: [
+            {
+              scroll: [0, 800],
+              clip: &#39;wide-shot&#39;,
+              media: [2, 10],
+            },
+          ],
+        },
+      ],
+    },
+    y: {
+      bindings: [
+        {
+          id: &#39;story&#39;,
+          mountTo: &#39;#story-media&#39;,
+          clips: [{ id: &#39;close-up&#39;, sources: [{ src: &#39;/close-up.mp4&#39; }] }],
+          segments: [
+            {
+              scroll: [0, 1],
+              scrollUnit: &#39;progress&#39;,
+              clip: &#39;close-up&#39;,
+              media: [12, 4],
+            },
+          ],
+        },
+      ],
+    },
+  },
+});
+
+controller.on(&#39;update&#39;, ({ reason, state }) =&gt; {
+  const story = state.bindings.story?.resolution;
+  console.log(reason, story?.clipId, story?.targetTime);
+});
+
+await controller.mount();
+</code></pre>
+<p>The <code>x</code> and <code>y</code> axes are resolved independently. A pixel timeline receives <code>scrollLeft</code> or <code>scrollTop</code>; a progress timeline receives the corresponding normalized value from <code>0</code> to <code>1</code>. Every resolution still describes a media clip and time, never a video position in pixels.</p>
+<h2 id="factory-configuration"><a class="heading-anchor" href="#factory-configuration">Factory configuration</a></h2><pre><code class="language-ts">interface FrameByFrameOptions {
+  readonly source?: Document | HTMLElement | string | (() =&gt; Document | HTMLElement | null);
+  readonly axes: {
+    readonly x?: false | FrameByFrameAxisConfig;
+    readonly y?: false | FrameByFrameAxisConfig;
+  };
+  readonly breakpoints?: readonly FrameByFrameBreakpointConfig[];
+  readonly reducedMotion?: &#39;first-frame&#39; | &#39;last-frame&#39; | &#39;disable&#39; | &#39;ignore&#39;;
+}
+
+interface FrameByFrameAxisConfig {
+  readonly enabled?: boolean;
+  readonly bindings: readonly FrameByFrameBindingConfig[];
+}
+
+interface FrameByFrameBindingBaseConfig extends TimelineOptions {
+  readonly id: string;
+  readonly renderer?: &#39;video&#39;;
+  readonly clips: readonly VideoClipConfig[];
+  readonly loading?: VideoLoadingConfig;
+  readonly video?: {
+    readonly muted?: boolean;
+    readonly playsInline?: boolean;
+    readonly controls?: boolean;
+    readonly loop?: boolean;
+  };
+  readonly seek?: { readonly timeEpsilon?: number };
+}
+
+type FrameByFrameBindingConfig = FrameByFrameBindingBaseConfig &amp;
+  (
+    | { readonly target: ElementReference&lt;HTMLVideoElement&gt; }
+    | {
+        readonly mountTo: ElementReference&lt;HTMLElement&gt;;
+      }
+  );
+</code></pre>
+<p>At least one axis must contain a binding. Binding IDs must be non-empty and unique across the whole controller. Every binding requires exactly one existing <code>target</code> or creation container <code>mountTo</code>, plus at least one logical clip. <code>enabled</code> defaults to <code>true</code>; a disabled axis remains visible in state but its binding resolutions remain <code>null</code>.</p>
+<p>Pure configuration and timelines are validated and compiled by <code>createFrameByFrame()</code>. The source itself is resolved later by <code>mount()</code>.</p>
+<p>The root <code>@frame-by-frame/core</code> factory intentionally accepts native-video bindings only. <code>@frame-by-frame/core/video</code> is an explicit alias with the same runtime and video-only types. The opt-in <code>@frame-by-frame/core/canvas</code> entry exports a compatible factory whose axes may combine video and canvas bindings. See the <a href="../../docs/api/video.html#entry-points">native video guide</a> and <a href="../../docs/api/canvas.html">2D canvas renderer guide</a> for their package boundaries.</p>
+<h2 id="responsive-overrides"><a class="heading-anchor" href="#responsive-overrides">Responsive overrides</a></h2><p>Each breakpoint requires a stable <code>id</code>, a CSS media <code>query</code>, and an <code>override</code>. Queries are created only by <code>mount()</code>, keeping package import and controller creation SSR-safe.</p>
+<pre><code class="language-ts">breakpoints: [
+  {
+    id: &#39;tablet&#39;,
+    query: &#39;(max-width: 900px)&#39;,
+    override: {
+      axes: {
+        y: {
+          bindings: [
+            {
+              id: &#39;story&#39;,
+              segments: [{ scroll: [0, 600], clip: &#39;short&#39;, media: [0, 5] }],
+              clips: [{ id: &#39;short&#39;, sources: [{ src: &#39;/story-short.mp4&#39; }] }],
+              video: { controls: false },
+            },
+          ],
+        },
+      },
+    },
+  },
+];
+</code></pre>
+<p>Every matching breakpoint is applied in declaration order, so later entries win. Overrides may only reference existing axes and binding IDs. <code>segments</code> and <code>clips</code> replace their complete arrays; <code>frame</code>, <code>loading</code>, <code>video</code>, <code>seek</code>, and canvas presentation options are shallowly merged. Setting an axis to <code>false</code> disables it, while a later <code>{ enabled: true }</code> re-enables it.</p>
+<p>Responsive overrides cannot replace the controller source, binding IDs, axes, renderer type, <code>target</code>, <code>mountTo</code>, or a canvas decoder target. The complete candidate is recompiled before activation. If the cascade is invalid—for example, replacement segments refer to a clip no longer present—the controller keeps its last valid configuration, remains mounted, stores and emits <code>INVALID_BREAKPOINT_CONFIG</code>, and does not emit <code>breakpointchange</code>.</p>
+<p>Mounted renderers and claimed targets are reused. A media change supersedes obsolete readiness work; a pending <code>whenReady()</code> follows the latest committed configuration.</p>
+<p>When clips and loading policy are unchanged, seek tolerance and video-property overrides update
+in place. They preserve loaded assets, pending seeks, readiness callers, viewport activation,
+and an explicit unloaded state. Returning from document suspension also preserves a source
+whose load is still in flight.</p>
+<h2 id="reduced-motion-resize-and-visibility"><a class="heading-anchor" href="#reduced-motion-resize-and-visibility">Reduced motion, resize, and visibility</a></h2><p><code>reducedMotion</code> defaults to <code>first-frame</code> and follows <code>(prefers-reduced-motion: reduce)</code> after mount:</p>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>first-frame</code></td>
+<td>Keeps each enabled binding at its first timeline endpoint.</td>
+</tr>
+<tr>
+<td><code>last-frame</code></td>
+<td>Keeps each enabled binding at its last timeline endpoint.</td>
+</tr>
+<tr>
+<td><code>disable</code></td>
+<td>Stops loading, seeking, and frame work and releases package-managed media references.</td>
+</tr>
+<tr>
+<td><code>ignore</code></td>
+<td>Preserves normal scroll-driven behavior. Use only after making an explicit product choice.</td>
+</tr>
+</tbody></table>
+<p>The controller remains mounted and never prevents native scrolling in any mode. Preference changes emit an <code>update</code> with reason <code>preference</code>.</p>
+<p>Window resize events and <code>ResizeObserver</code>, when available, share one animation-frame-coalesced refresh path. <code>refresh()</code> remains the explicit guarantee for content changes that browser observers cannot detect. While the owning document is hidden, the controller unsubscribes from scroll work and suspends new media frame work without unloading its cache. Visibility restoration refreshes metrics and synchronizes the latest position.</p>
+<h2 id="scroll-sources"><a class="heading-anchor" href="#scroll-sources">Scroll sources</a></h2><p>When <code>source</code> is omitted, the controller uses the current <code>Document</code>. A string is queried against the current document, and a function is called synchronously on every mount attempt. Resolver functions are useful when framework refs or elements are not available during controller creation.</p>
+<p>A document uses <code>document.scrollingElement ?? document.documentElement</code> for metrics and the document itself for scroll events. Passing that same scrolling element is canonicalized back to its document so controllers cannot create duplicate schedulers for one page scroll.</p>
+<p>A source with no scrollable range is valid. Its maximum and progress are both <code>0</code>; call <code>refresh()</code> after content or layout growth to recalculate the range.</p>
+<h2 id="shared-scheduling"><a class="heading-anchor" href="#shared-scheduling">Shared scheduling</a></h2><p>All active controllers for the same canonical source share:</p>
+<ul>
+<li>one passive <code>scroll</code> listener;</li>
+<li>one cached horizontal and vertical maximum range;</li>
+<li>at most one pending <code>requestAnimationFrame</code> callback;</li>
+<li>one offset read per axis during each scheduled frame.</li>
+</ul>
+<p>The raw scroll listener only schedules work. It performs no dimension or offset reads. Maximum ranges are measured by <code>mount()</code>, <code>refresh()</code>, and coalesced resize observation, while scheduled frames read current offsets and distribute an immutable snapshot to subscribers.</p>
+<p>When the final subscriber disables or destroys itself, the listener is removed and any pending animation frame is cancelled.</p>
+<p><code>requestAnimationFrame</code> coalesces scroll observation here. It is separate from the renderer&#39;s one-shot <code>requestVideoFrameCallback</code>, which reports frames presented by a video element.</p>
+<h2 id="lifecycle"><a class="heading-anchor" href="#lifecycle">Lifecycle</a></h2><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>mount()</code></td>
+<td>Resolves the source and all renderer targets, refreshes metrics, starts configured automatic media work without waiting for it, subscribes if enabled, and emits <code>mount</code> then <code>update</code>. Concurrent calls share one promise; a failed mount may be retried.</td>
+</tr>
+<tr>
+<td><code>refresh()</code></td>
+<td>Recalculates maximum ranges, resizes renderer bitmaps where applicable, and synchronizes current positions. It requires a successful mount, including while disabled.</td>
+</tr>
+<tr>
+<td><code>disable()</code></td>
+<td>Stops this controller&#39;s scroll updates without unloading media or destroying its configuration. It may be called before mount.</td>
+</tr>
+<tr>
+<td><code>enable()</code></td>
+<td>Resynchronizes a mounted disabled controller and subscribes it again.</td>
+</tr>
+<tr>
+<td><code>load(id?)</code></td>
+<td>Enables loading and resolves after <code>loadedmetadata</code> for one binding or all bindings. Calling it after <code>unload()</code> reloads the latest resolved clip.</td>
+</tr>
+<tr>
+<td><code>whenReady()</code></td>
+<td>Resolves with the latest state after all currently required automatic media work is ready. Untriggered on-demand work and <code>preload: &#39;none&#39;</code> do not block it.</td>
+</tr>
+<tr>
+<td><code>unload(id?)</code></td>
+<td>Cancels pending media work, clears native sources, and prevents implicit reload until <code>load()</code> is called.</td>
+</tr>
+<tr>
+<td><code>getTarget(id)</code></td>
+<td>Returns the mounted visible element, or <code>null</code> before mount. Root controllers return video; canvas-enabled controllers return `HTMLVideoElement</td>
+</tr>
+<tr>
+<td><code>getState()</code></td>
+<td>Returns a detached read-only snapshot and remains available after destruction.</td>
+</tr>
+<tr>
+<td><code>on()</code></td>
+<td>Adds a typed event listener and returns an idempotent unsubscribe function.</td>
+</tr>
+<tr>
+<td><code>destroy()</code></td>
+<td>Unsubscribes, cancels pending source/seek/frame work, restores supplied targets, removes created targets, releases ownership, emits <code>destroy</code>, and removes listeners. It is synchronous and idempotent.</td>
+</tr>
+</tbody></table>
+<p>The status is one of <code>idle</code>, <code>mounting</code>, <code>ready</code>, <code>disabled</code>, <code>error</code>, or <code>destroyed</code>. After destruction, every operation except <code>getState()</code> and repeated <code>destroy()</code> throws <code>CONTROLLER_DESTROYED</code>.</p>
+<h2 id="state"><a class="heading-anchor" href="#state">State</a></h2><pre><code class="language-ts">interface FrameByFrameState {
+  readonly status: FrameByFrameStatus;
+  readonly enabled: boolean;
+  readonly source: Document | HTMLElement | null;
+  readonly activeBreakpoints: readonly string[];
+  readonly prefersReducedMotion: boolean;
+  readonly axes: Readonly&lt;Partial&lt;Record&lt;&#39;x&#39; | &#39;y&#39;, FrameByFrameAxisState&gt;&gt;&gt;;
+  readonly bindings: Readonly&lt;Record&lt;string, FrameByFrameBindingState&gt;&gt;;
+  readonly lastError: FrameByFrameErrorInfo | null;
+}
+</code></pre>
+<p>Axis state contains <code>enabled</code>, <code>offset</code>, <code>max</code>, and <code>progress</code>. Binding state contains its <code>id</code>, axis, <code>TimelineResolution | null</code>, renderer type (<code>video</code> or <code>canvas</code>), load state, full-preload progress by clip ID, active clip and source, known duration, applied and presented times, seeking flag, and binding-scoped media error. For canvas, presented time is published only after a successful draw. Snapshots and their collections are detached from controller internals.</p>
+<p><code>activeBreakpoints</code> lists the successfully committed matching IDs in declaration order. <code>prefersReducedMotion</code> reports the current media preference independently from the configured behavior. Media failures are stored on the affected binding. They emit <code>error</code> but do not change the controller status or <code>lastError</code>; source and mapping failures do. A rejected responsive transition stores <code>lastError</code> while preserving the mounted status and last valid configuration.</p>
+<h2 id="events"><a class="heading-anchor" href="#events">Events</a></h2><table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Payload</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>mount</code></td>
+<td>The first successfully mounted state snapshot.</td>
+</tr>
+<tr>
+<td><code>update</code></td>
+<td><code>{ reason, state }</code>; reasons include lifecycle, scroll, breakpoint, preference, resize, and visibility changes.</td>
+</tr>
+<tr>
+<td><code>breakpointchange</code></td>
+<td>Previous and current committed breakpoint IDs plus current state.</td>
+</tr>
+<tr>
+<td><code>loadstart</code></td>
+<td>Binding and clip identity plus current state after a source candidate starts.</td>
+</tr>
+<tr>
+<td><code>loadprogress</code></td>
+<td>Binding and clip identity, loaded bytes, nullable total/ratio, and current state.</td>
+</tr>
+<tr>
+<td><code>loadedmetadata</code></td>
+<td>Binding and clip identity, duration, and current state.</td>
+</tr>
+<tr>
+<td><code>loadready</code></td>
+<td>Binding and clip identity plus current state after native <code>loadeddata</code>.</td>
+</tr>
+<tr>
+<td><code>seekrequest</code></td>
+<td>Binding and clip identity, requested timeline time, bounded target time, and current state.</td>
+</tr>
+<tr>
+<td><code>frame</code></td>
+<td>Binding and clip identity, presented media time, optional display time and dimensions, and current state.</td>
+</tr>
+<tr>
+<td><code>error</code></td>
+<td>A <code>FrameByFrameError</code> produced by target setup, media, source, or runtime mapping.</td>
+</tr>
+<tr>
+<td><code>destroy</code></td>
+<td>The final destroyed state snapshot.</td>
+</tr>
+</tbody></table>
+<p>Listener failures do not stop other listeners or corrupt controller state. They are rethrown in a microtask so application bugs remain visible.</p>
+<p>Scroll and media event snapshots are constructed only for events with subscribers. Subscribing
+does not change the payload or synchronous delivery contract; <code>getState()</code> always reads current
+state even when no event listeners are attached.</p>
+<h2 id="errors"><a class="heading-anchor" href="#errors">Errors</a></h2><p>The controller adds these stable <code>FrameByFrameError</code> codes:</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>INVALID_CONTROLLER</code></td>
+<td>The controller, axes, bindings, or listener shape is invalid.</td>
+</tr>
+<tr>
+<td><code>INVALID_BREAKPOINT_CONFIG</code></td>
+<td>A breakpoint shape, reference, query, or resolved cascade is invalid.</td>
+</tr>
+<tr>
+<td><code>DUPLICATE_BINDING_ID</code></td>
+<td>Two bindings in the same controller use one ID.</td>
+</tr>
+<tr>
+<td><code>ENVIRONMENT_UNAVAILABLE</code></td>
+<td>Mount requires browser document or animation-frame capabilities that are unavailable.</td>
+</tr>
+<tr>
+<td><code>SOURCE_NOT_FOUND</code></td>
+<td>A source is invalid, missing, or its resolver failed.</td>
+</tr>
+<tr>
+<td><code>INVALID_LIFECYCLE_OPERATION</code></td>
+<td>An operation such as <code>refresh()</code> was called before a successful mount.</td>
+</tr>
+<tr>
+<td><code>CONTROLLER_DESTROYED</code></td>
+<td>An operation was attempted after destruction or a pending mount was invalidated.</td>
+</tr>
+<tr>
+<td><code>INVALID_MEDIA_CONFIG</code></td>
+<td>A target, clip, source, renderer option, or seek option is invalid.</td>
+</tr>
+<tr>
+<td><code>TARGET_NOT_FOUND</code></td>
+<td>A target/container selector or resolver did not produce an element.</td>
+</tr>
+<tr>
+<td><code>INVALID_TARGET_TYPE</code></td>
+<td>A resolved video, canvas, decoder, or mount container has the wrong element type.</td>
+</tr>
+<tr>
+<td><code>TARGET_CONFLICT</code></td>
+<td>Another mounted binding already owns the same visible target or decoder.</td>
+</tr>
+<tr>
+<td><code>MEDIA_SOURCE_UNSUPPORTED</code></td>
+<td>No candidate source can be used for the selected clip.</td>
+</tr>
+<tr>
+<td><code>MEDIA_LOAD_FAILED</code></td>
+<td>All candidates failed while loading.</td>
+</tr>
+<tr>
+<td><code>FULL_PRELOAD_FAILED</code></td>
+<td>Every playable source failed during explicit full-file fetch or object-URL setup.</td>
+</tr>
+<tr>
+<td><code>MEDIA_DECODE_FAILED</code></td>
+<td>The native decoder rejected the selected media.</td>
+</tr>
+<tr>
+<td><code>MEDIA_SEEK_FAILED</code></td>
+<td>The native video target rejected a precise <code>currentTime</code> assignment.</td>
+</tr>
+<tr>
+<td><code>CANVAS_CONTEXT_UNAVAILABLE</code></td>
+<td>A canvas binding could not obtain a 2D rendering context.</td>
+</tr>
+<tr>
+<td><code>CANVAS_DRAW_FAILED</code></td>
+<td>The decoder frame could not be copied to the visible canvas.</td>
+</tr>
+<tr>
+<td><code>CANVAS_SECURITY_ERROR</code></td>
+<td>The browser rejected canvas drawing because of a security restriction.</td>
+</tr>
+</tbody></table>
+<p>Timeline errors may also occur while controller bindings are resolved. A runtime mapping error moves the controller to <code>error</code>, unsubscribes it from scroll updates, stores <code>lastError</code>, and emits <code>error</code>.</p>
+<h2 id="ssr-behavior"><a class="heading-anchor" href="#ssr-behavior">SSR behavior</a></h2><p>Package import and <code>createFrameByFrame()</code> do not read <code>window</code>, <code>document</code>, DOM constructors, or media constructors. <code>mount()</code> performs browser capability, source, and target resolution. Mounting an omitted source or selector outside a browser rejects with <code>ENVIRONMENT_UNAVAILABLE</code>.</p>
+<p>Direct DOM references are accepted for browser-only code. Resolver functions are recommended for component frameworks because they delay ref access until mount.</p>
+</main><aside class="toc"><span class="eyebrow">On this page</span><a href="#example">Example</a><a href="#factory-configuration">Factory configuration</a><a href="#responsive-overrides">Responsive overrides</a><a href="#reduced-motion-resize-and-visibility">Reduced motion, resize, and visibility</a><a href="#scroll-sources">Scroll sources</a><a href="#shared-scheduling">Shared scheduling</a><a href="#lifecycle">Lifecycle</a><a href="#state">State</a><a href="#events">Events</a><a href="#errors">Errors</a><a href="#ssr-behavior">SSR behavior</a></aside></div>
+<footer class="site-footer"><a class="brand" href="../../">frame<span class="brand-light">by</span>frame</a><p>Native scroll. Your timeline. Small core.</p><div><a href="../../docs/guides/demo-media.html">Media & credits</a><a href="../../docs/guides/offline.html">Offline guide</a><a href="../../CONTRIBUTING.html">Contribute</a></div><small>MIT library · Media CC BY 3.0 · Development preview, not a new npm release.</small></footer>
+</body></html>

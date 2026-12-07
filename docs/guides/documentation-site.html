@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en" data-root="../../"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A small TypeScript library for scroll-driven video. Learn timelines, try native video and canvas, and build with predictable loading and cleanup.">
+<meta name="theme-color" content="#f2f0e9"><title>Documentation site · frame-by-frame</title>  <script type="module" crossorigin src="../../assets/app-DlIIDxqZ.js"></script>
+  <link rel="stylesheet" crossorigin href="../../assets/app-BZSOIl87.css">
+</head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><a class="brand" href="../../"><span class="brand-icon" aria-hidden="true">▥</span> frame<span class="brand-light">by</span>frame<span class="version">RC</span></a>
+<nav aria-label="Main navigation"><a href="../../#playground">Playground</a><a href="../../docs/recipes/basic-axes.html">Documentation</a><a href="../../docs/guides/performance.html">Performance</a><a class="github" href="https://github.com/mariozenmedina/frame-by-frame">GitHub ↗</a></nav>
+<button class="search-open" type="button">Search docs <kbd>/</kbd></button></header>
+<dialog id="search-dialog" aria-labelledby="search-title"><div class="dialog-head"><h2 id="search-title">Find your next frame.</h2><button id="search-close" aria-label="Close search">×</button></div><label for="search-input">Search the documentation</label><input id="search-input" type="search" placeholder="Try loading, canvas, Vue…" autocomplete="off"><ul id="search-results"></ul><p id="search-status" role="status"></p></dialog>
+<div class="docs-layout"><aside class="sidebar"><details open><summary>Documentation</summary><h3>Start here</h3><a href="../../docs/README.html">Documentation</a><a href="../../docs/recipes/basic-axes.html">Vertical, horizontal, and simultaneous axes</a><a href="../../docs/recipes/canvas.html">Opt-in canvas rendering</a><a href="../../docs/recipes/framework-lifecycle.html">SSR and framework lifecycle</a><a href="../../docs/recipes/loading-and-readiness.html">Loading and readiness</a><a href="../../docs/recipes/multi-clip-easing.html">Multi-clip timelines and easing</a><a href="../../docs/recipes/README.html">Recipes</a><a href="../../docs/recipes/responsive-and-reduced-motion.html">Responsive timelines and reduced motion</a><h3>API reference</h3><a href="../../docs/api/canvas.html">2D canvas renderer</a><a href="../../docs/api/controller.html">Scroll controller API</a><a href="../../docs/api/timeline.html">Timeline mapping API</a><a href="../../docs/api/video.html">Native video renderer</a><h3>Guides</h3><a href="../../docs/guides/accessibility.html">Accessibility</a><a href="../../docs/guides/browser-support.html">Browser support and operator validation</a><a href="../../docs/guides/demo-media.html">Demo media: sources, credits, and preparation</a><a href="../../docs/guides/documentation-site.html" aria-current="page">Documentation site</a><a href="../../docs/guides/media-preparation.html">Media preparation</a><a href="../../docs/guides/offline.html">Downloaded bytes, frames, and offline use</a><a href="../../docs/guides/performance.html">Performance</a><a href="../../docs/guides/README.html">Guides</a><a href="../../docs/guides/releasing.html">Release maintainer guide</a><h3>Project</h3><a href="../../docs/browser-validation-results.html">Browser validation results</a><a href="../../docs/troubleshooting.html">Troubleshooting</a><a href="../../docs/v1-acceptance.html">Version 1 acceptance matrix</a><a href="../../CONTRIBUTING.html">Contributing to frame-by-frame</a><a href="../../GOVERNANCE.html">Governance</a><a href="../../SUPPORT.html">Support</a><a href="../../SECURITY.html">Security Policy</a><h3>Decisions &amp; releases</h3><a href="../../docs/decisions/0001-package-foundation.html">0001. Package foundation</a><a href="../../docs/decisions/0002-timeline-mapping-contract.html">0002. Timeline mapping contract</a><a href="../../docs/decisions/0003-shared-scroll-controller.html">0003. Shared scroll controller</a><a href="../../docs/decisions/0004-native-video-renderer.html">Native video ownership and bounded seeking</a><a href="../../docs/decisions/0005-advanced-media-loading.html">Advanced media loading and readiness coordination</a><a href="../../docs/decisions/0006-responsive-preferences.html">Responsive overrides and environment preferences</a><a href="../../docs/decisions/0007-opt-in-canvas-renderer.html">Opt-in video-backed canvas renderer</a><a href="../../docs/decisions/0008-v1-contract-hardening.html">Freeze the v1 surface and activate package entries</a><a href="../../docs/decisions/0009-performance-and-supply-chain-gates.html">Enforce deterministic performance and supply-chain gates</a><a href="../../docs/decisions/0010-documentation-architecture.html">Use a task-oriented documentation architecture</a><a href="../../docs/decisions/0011-operator-browser-validation.html">Keep real-browser validation operator-only</a><a href="../../docs/decisions/0012-v1-release-governance.html">Stage version 1 releases behind explicit approval</a><a href="../../docs/decisions/0013-media-lifecycle-and-scroll-cost.html">Preserve media work and avoid unobserved scroll snapshots</a><a href="../../docs/decisions/0014-documentation-site-and-offline-media.html">Integrated documentation and application-owned offline media</a><a href="../../docs/releases/v1.0.0-rc.1.html">`@frame-by-frame/core` 1.0.0-rc.1</a><a href="../../CHANGELOG.html">Changelog</a></details></aside><main class="prose" id="main"><div class="doc-meta"><span>DEVELOPMENT DOCS · 472192a</span><a href="https://github.com/mariozenmedina/frame-by-frame/blob/472192a/docs/guides/documentation-site.md">View source ↗</a></div><h1 id="documentation-site"><a class="heading-anchor" href="#documentation-site">Documentation site</a></h1><p>The repository includes a static documentation site and an interactive playground. <code>pnpm dev</code>
+builds this checkout&#39;s library, generates HTML from the repository Markdown, and starts Vite.
+It no longer depends on the separate local Vue example or its previously packed library version.</p>
+<h2 id="commands"><a class="heading-anchor" href="#commands">Commands</a></h2><pre><code class="language-sh">pnpm install
+pnpm dev
+</code></pre>
+<p>Open the printed local URL yourself (port 5174 by default, separate from the older Vue example).
+The server also prints LAN addresses for operator phone
+validation. It binds to <code>0.0.0.0</code>; use it only on an appropriate local network. Restart after editing
+site templates or documentation. For core edits, <code>pnpm build:watch</code> in a second terminal rebuilds
+the library; reload the demo after the build finishes.</p>
+<pre><code class="language-sh">pnpm check
+pnpm check:site
+pnpm preview:site
+</code></pre>
+<p><code>check:site</code> checks byte-range handling in Node, builds all pages, checks local HTML links and
+asset references, and verifies media and offline budgets. <code>preview:site</code> serves that production
+build. Neither command opens or tests a browser. <code>pnpm dev:fixture</code> still serves the original
+minimal Playwright fixture; it is separate from the tutorial.</p>
+<h2 id="what-is-included"><a class="heading-anchor" href="#what-is-included">What is included</a></h2><ul>
+<li>Five interactive configurations: one clip, a two-clip sequence, reverse time, horizontal scroll,
+and easing. Renderer, preload, density, and frame snapping can be changed independently.</li>
+<li>Native video by default, canvas at 1× when selected, real 24 FPS snapping, lazy initialization
+near the playground, and no destroy/remount cycle on every resize.</li>
+<li>Keyboard-accessible scroll region and range input, reduced-motion first-frame behavior,
+loading/error status, lifecycle controls, copyable configuration, and diagnostic time readouts.</li>
+<li>All repository API, recipe, guide, decision and release Markdown rendered as static HTML,
+with navigation, heading links, client-side search, and copy buttons.</li>
+<li>Short <a href="../../docs/guides/demo-media.html">attributed demo videos</a> and optional <a href="../../docs/guides/offline.html">offline saving</a>.</li>
+</ul>
+<p>The site labels its current build as development documentation. A published site does not publish
+an npm release or establish browser compatibility. Source links identify the build&#39;s Git commit.
+Instrumented demo readouts add work; turn off instrumentation in production if it is unnecessary.</p>
+<h2 id="github-pages"><a class="heading-anchor" href="#github-pages">GitHub Pages</a></h2><p>The build output is <code>dist-site/</code>, excluded from Git and npm. Assets and generated page links are
+relative, so the site works at <code>https://mariozenmedina.github.io/frame-by-frame/</code> as well as localhost.
+The entire site, including videos, must remain below 32 MiB. This is intentionally far below the
+<a href="https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits">GitHub Pages limits</a>.
+Public repositories can use GitHub Pages on GitHub Free, subject to those service limits.</p>
+<p>The Pages workflow builds the site from <code>main</code>, validates its artifact, and deploys using GitHub
+Actions. A maintainer can also run it manually after the workflow reaches the default branch.
+Pages must be configured with <strong>GitHub Actions</strong> as its source for that workflow. A separately
+published preview can use the <code>gh-pages</code> branch while the source PR awaits operator validation.
+Switching to the Actions workflow is a repository setting, not part of the npm release process.</p>
+<h2 id="operator-validation-before-stable-publication"><a class="heading-anchor" href="#operator-validation-before-stable-publication">Operator validation before stable publication</a></h2><p>Check desktop and the target phone: each scenario, both renderers, both scroll directions,
+rapid boundary crossings, controls, resizing, reduced motion, keyboard navigation, and long
+documentation tables. Verify the full-preload server-stop case and the saved-site offline
+reload procedure. Confirm clips, attribution, search and deep links at the GitHub Pages subpath.
+Record those results separately from passing Node/build checks.</p>
+</main><aside class="toc"><span class="eyebrow">On this page</span><a href="#commands">Commands</a><a href="#what-is-included">What is included</a><a href="#github-pages">GitHub Pages</a><a href="#operator-validation-before-stable-publication">Operator validation before stable publication</a></aside></div>
+<footer class="site-footer"><a class="brand" href="../../">frame<span class="brand-light">by</span>frame</a><p>Native scroll. Your timeline. Small core.</p><div><a href="../../docs/guides/demo-media.html">Media & credits</a><a href="../../docs/guides/offline.html">Offline guide</a><a href="../../CONTRIBUTING.html">Contribute</a></div><small>MIT library · Media CC BY 3.0 · Development preview, not a new npm release.</small></footer>
+</body></html>

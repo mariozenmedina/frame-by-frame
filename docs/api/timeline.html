@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en" data-root="../../"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A small TypeScript library for scroll-driven video. Learn timelines, try native video and canvas, and build with predictable loading and cleanup.">
+<meta name="theme-color" content="#f2f0e9"><title>Timeline mapping API · frame-by-frame</title>  <script type="module" crossorigin src="../../assets/app-DlIIDxqZ.js"></script>
+  <link rel="stylesheet" crossorigin href="../../assets/app-BZSOIl87.css">
+</head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><a class="brand" href="../../"><span class="brand-icon" aria-hidden="true">▥</span> frame<span class="brand-light">by</span>frame<span class="version">RC</span></a>
+<nav aria-label="Main navigation"><a href="../../#playground">Playground</a><a href="../../docs/recipes/basic-axes.html">Documentation</a><a href="../../docs/guides/performance.html">Performance</a><a class="github" href="https://github.com/mariozenmedina/frame-by-frame">GitHub ↗</a></nav>
+<button class="search-open" type="button">Search docs <kbd>/</kbd></button></header>
+<dialog id="search-dialog" aria-labelledby="search-title"><div class="dialog-head"><h2 id="search-title">Find your next frame.</h2><button id="search-close" aria-label="Close search">×</button></div><label for="search-input">Search the documentation</label><input id="search-input" type="search" placeholder="Try loading, canvas, Vue…" autocomplete="off"><ul id="search-results"></ul><p id="search-status" role="status"></p></dialog>
+<div class="docs-layout"><aside class="sidebar"><details open><summary>Documentation</summary><h3>Start here</h3><a href="../../docs/README.html">Documentation</a><a href="../../docs/recipes/basic-axes.html">Vertical, horizontal, and simultaneous axes</a><a href="../../docs/recipes/canvas.html">Opt-in canvas rendering</a><a href="../../docs/recipes/framework-lifecycle.html">SSR and framework lifecycle</a><a href="../../docs/recipes/loading-and-readiness.html">Loading and readiness</a><a href="../../docs/recipes/multi-clip-easing.html">Multi-clip timelines and easing</a><a href="../../docs/recipes/README.html">Recipes</a><a href="../../docs/recipes/responsive-and-reduced-motion.html">Responsive timelines and reduced motion</a><h3>API reference</h3><a href="../../docs/api/canvas.html">2D canvas renderer</a><a href="../../docs/api/controller.html">Scroll controller API</a><a href="../../docs/api/timeline.html" aria-current="page">Timeline mapping API</a><a href="../../docs/api/video.html">Native video renderer</a><h3>Guides</h3><a href="../../docs/guides/accessibility.html">Accessibility</a><a href="../../docs/guides/browser-support.html">Browser support and operator validation</a><a href="../../docs/guides/demo-media.html">Demo media: sources, credits, and preparation</a><a href="../../docs/guides/documentation-site.html">Documentation site</a><a href="../../docs/guides/media-preparation.html">Media preparation</a><a href="../../docs/guides/offline.html">Downloaded bytes, frames, and offline use</a><a href="../../docs/guides/performance.html">Performance</a><a href="../../docs/guides/README.html">Guides</a><a href="../../docs/guides/releasing.html">Release maintainer guide</a><h3>Project</h3><a href="../../docs/browser-validation-results.html">Browser validation results</a><a href="../../docs/troubleshooting.html">Troubleshooting</a><a href="../../docs/v1-acceptance.html">Version 1 acceptance matrix</a><a href="../../CONTRIBUTING.html">Contributing to frame-by-frame</a><a href="../../GOVERNANCE.html">Governance</a><a href="../../SUPPORT.html">Support</a><a href="../../SECURITY.html">Security Policy</a><h3>Decisions &amp; releases</h3><a href="../../docs/decisions/0001-package-foundation.html">0001. Package foundation</a><a href="../../docs/decisions/0002-timeline-mapping-contract.html">0002. Timeline mapping contract</a><a href="../../docs/decisions/0003-shared-scroll-controller.html">0003. Shared scroll controller</a><a href="../../docs/decisions/0004-native-video-renderer.html">Native video ownership and bounded seeking</a><a href="../../docs/decisions/0005-advanced-media-loading.html">Advanced media loading and readiness coordination</a><a href="../../docs/decisions/0006-responsive-preferences.html">Responsive overrides and environment preferences</a><a href="../../docs/decisions/0007-opt-in-canvas-renderer.html">Opt-in video-backed canvas renderer</a><a href="../../docs/decisions/0008-v1-contract-hardening.html">Freeze the v1 surface and activate package entries</a><a href="../../docs/decisions/0009-performance-and-supply-chain-gates.html">Enforce deterministic performance and supply-chain gates</a><a href="../../docs/decisions/0010-documentation-architecture.html">Use a task-oriented documentation architecture</a><a href="../../docs/decisions/0011-operator-browser-validation.html">Keep real-browser validation operator-only</a><a href="../../docs/decisions/0012-v1-release-governance.html">Stage version 1 releases behind explicit approval</a><a href="../../docs/decisions/0013-media-lifecycle-and-scroll-cost.html">Preserve media work and avoid unobserved scroll snapshots</a><a href="../../docs/decisions/0014-documentation-site-and-offline-media.html">Integrated documentation and application-owned offline media</a><a href="../../docs/releases/v1.0.0-rc.1.html">`@frame-by-frame/core` 1.0.0-rc.1</a><a href="../../CHANGELOG.html">Changelog</a></details></aside><main class="prose" id="main"><div class="doc-meta"><span>DEVELOPMENT DOCS · 472192a</span><a href="https://github.com/mariozenmedina/frame-by-frame/blob/472192a/docs/api/timeline.md">View source ↗</a></div><h1 id="timeline-mapping-api"><a class="heading-anchor" href="#timeline-mapping-api">Timeline mapping API</a></h1><p><code>createTimeline()</code> builds a deterministic, DOM-independent mapping from scroll coordinates to media clip IDs and times. It is safe to create and resolve a timeline in SSR or other non-browser environments.</p>
+<blockquote>
+<p>[!IMPORTANT]
+This document describes the <code>1.0.0-rc.1</code> contract. The v1 surface is frozen for candidate feedback, but corrections found before stable <code>1.0.0</code> will be documented explicitly.</p>
+</blockquote>
+<h2 id="example"><a class="heading-anchor" href="#example">Example</a></h2><pre><code class="language-ts">import { createTimeline } from &#39;@frame-by-frame/core&#39;;
+
+const timeline = createTimeline({
+  easing: &#39;ease-in-out&#39;,
+  frame: {
+    snap: true,
+    fps: 30,
+  },
+  segments: [
+    {
+      scroll: [0, 100],
+      clip: &#39;video-1&#39;,
+      media: [2, 8],
+    },
+    {
+      scroll: [100, 250],
+      clip: &#39;video-3&#39;,
+      media: [12, 6],
+      easing: &#39;linear&#39;,
+    },
+  ],
+});
+
+const result = timeline.resolve(150);
+</code></pre>
+<p>The result selects <code>video-3</code> at the requested media time <code>10</code>. The segment-level <code>linear</code> easing overrides the timeline-level default, and <code>targetTime</code> contains the nearest 30 FPS boundary.</p>
+<p><code>clip</code> is an opaque, stable ID. The pure timeline engine does not load a file. A later media binding will associate clip IDs with media assets, where each asset may provide alternative source formats such as WebM and MP4.</p>
+<h2 id="segments"><a class="heading-anchor" href="#segments">Segments</a></h2><p>Every timeline requires at least one segment:</p>
+<pre><code class="language-ts">interface TimelineSegment {
+  readonly scroll: readonly [start: number, end: number];
+  readonly media: readonly [start: number, end: number];
+  readonly scrollUnit?: &#39;px&#39; | &#39;progress&#39;;
+  readonly clip?: string;
+  readonly easing?: Easing;
+}
+</code></pre>
+<ul>
+<li>Scroll intervals must be strictly increasing.</li>
+<li>Media intervals may move forward or backward, but media times cannot be negative.</li>
+<li><code>px</code> is the default unit and accepts any finite boundaries, including negative offsets.</li>
+<li><code>progress</code> boundaries must stay between <code>0</code> and <code>1</code>.</li>
+<li>One timeline cannot mix pixel and progress segments.</li>
+<li>Segments are sorted without mutating the caller&#39;s array or tuples.</li>
+<li>Overlapping segments are rejected; adjacent segments may share a boundary.</li>
+</ul>
+<p>When adjacent segments share a boundary, the later segment wins at that exact position. This makes a clip change explicit and deterministic.</p>
+<h2 id="resolution-phases"><a class="heading-anchor" href="#resolution-phases">Resolution phases</a></h2><p><code>timeline.resolve(position)</code> returns a new read-only snapshot:</p>
+<table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>Behavior</th>
+<th>Active segment data</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>before</code></td>
+<td>Holds the first segment&#39;s clip and initial media time</td>
+<td>Progress and index are <code>null</code></td>
+</tr>
+<tr>
+<td><code>active</code></td>
+<td>Interpolates inside a segment</td>
+<td>Original input index and progress are reported</td>
+</tr>
+<tr>
+<td><code>gap</code></td>
+<td>Holds the preceding segment&#39;s clip and ending media time</td>
+<td>Progress and index are <code>null</code></td>
+</tr>
+<tr>
+<td><code>after</code></td>
+<td>Holds the final segment&#39;s clip and ending media time</td>
+<td>Progress and index are <code>null</code></td>
+</tr>
+</tbody></table>
+<pre><code class="language-ts">interface TimelineResolution {
+  readonly phase: &#39;before&#39; | &#39;active&#39; | &#39;gap&#39; | &#39;after&#39;;
+  readonly segmentIndex: number | null;
+  readonly clipId: string | null;
+  readonly rawProgress: number | null;
+  readonly easedProgress: number | null;
+  readonly requestedTime: number;
+  readonly targetTime: number;
+}
+</code></pre>
+<p><code>segmentIndex</code> refers to the segment&#39;s position in the original configuration, even when normalization changes its evaluation order.</p>
+<h2 id="easing"><a class="heading-anchor" href="#easing">Easing</a></h2><p>The supported names match the corresponding CSS timing functions:</p>
+<ul>
+<li><code>linear</code>;</li>
+<li><code>ease-in</code>;</li>
+<li><code>ease-out</code>;</li>
+<li><code>ease-in-out</code>.</li>
+</ul>
+<p>Timeline-level <code>easing</code> is the default for every segment. <code>segment.easing</code> overrides it for one interval. When neither is present, easing is linear.</p>
+<p>A custom function receives progress between <code>0</code> and <code>1</code>. Finite results are clamped to that range. A thrown error or non-finite result becomes a typed <code>INVALID_EASING_RESULT</code> error with the original cause when available.</p>
+<h2 id="frame-snapping"><a class="heading-anchor" href="#frame-snapping">Frame snapping</a></h2><p>Snapping is opt-in and requires a finite, positive FPS:</p>
+<pre><code class="language-ts">const timeline = createTimeline({
+  frame: { snap: true, fps: 24 },
+  segments: [{ scroll: [0, 1], media: [0, 8], scrollUnit: &#39;progress&#39; }],
+});
+</code></pre>
+<p><code>requestedTime</code> preserves the continuous eased value. <code>targetTime</code> uses <code>Math.round(requestedTime * fps) / fps</code>. Snapping selects a target time; it does not guarantee exact visual frame presentation for every encoding, decoder, browser, or device.</p>
+<h2 id="multiple-clips"><a class="heading-anchor" href="#multiple-clips">Multiple clips</a></h2><p>A timeline may reuse one clip ID or choose different IDs per segment. Resolution guarantees which clip and time apply at each coordinate. It does not perform loading, decoder preparation, visual composition, or an implicit crossfade.</p>
+<p>The native video renderer will later prepare and switch clips when possible. Network state, media readiness, encoding, and decoder behavior still affect whether a visual switch appears seamless. Experiences that require simultaneous media or crossfading need separate targets or a future explicit composition strategy.</p>
+<h2 id="errors"><a class="heading-anchor" href="#errors">Errors</a></h2><p>Invalid configuration and resolution inputs throw <code>FrameByFrameError</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>INVALID_TIMELINE</code></td>
+<td>The timeline is empty, mixes units, has invalid options, or receives a non-finite position</td>
+</tr>
+<tr>
+<td><code>INVALID_SEGMENT</code></td>
+<td>A segment has invalid intervals, values, units, clip ID, or easing configuration</td>
+</tr>
+<tr>
+<td><code>OVERLAPPING_SEGMENTS</code></td>
+<td>Two normalized scroll intervals overlap</td>
+</tr>
+<tr>
+<td><code>INVALID_FRAME_RATE</code></td>
+<td>Frame snapping configuration is inconsistent or FPS is not finite and positive</td>
+</tr>
+<tr>
+<td><code>INVALID_EASING_RESULT</code></td>
+<td>A custom easing throws or returns a non-finite value</td>
+</tr>
+</tbody></table>
+<p>The error exposes a stable <code>code</code>, a message, optional read-only <code>details</code>, and the original <code>cause</code> when one exists.</p>
+</main><aside class="toc"><span class="eyebrow">On this page</span><a href="#example">Example</a><a href="#segments">Segments</a><a href="#resolution-phases">Resolution phases</a><a href="#easing">Easing</a><a href="#frame-snapping">Frame snapping</a><a href="#multiple-clips">Multiple clips</a><a href="#errors">Errors</a></aside></div>
+<footer class="site-footer"><a class="brand" href="../../">frame<span class="brand-light">by</span>frame</a><p>Native scroll. Your timeline. Small core.</p><div><a href="../../docs/guides/demo-media.html">Media & credits</a><a href="../../docs/guides/offline.html">Offline guide</a><a href="../../CONTRIBUTING.html">Contribute</a></div><small>MIT library · Media CC BY 3.0 · Development preview, not a new npm release.</small></footer>
+</body></html>

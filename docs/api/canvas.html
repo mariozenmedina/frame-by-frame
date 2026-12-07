@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en" data-root="../../"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A small TypeScript library for scroll-driven video. Learn timelines, try native video and canvas, and build with predictable loading and cleanup.">
+<meta name="theme-color" content="#f2f0e9"><title>2D canvas renderer · frame-by-frame</title>  <script type="module" crossorigin src="../../assets/app-DlIIDxqZ.js"></script>
+  <link rel="stylesheet" crossorigin href="../../assets/app-BZSOIl87.css">
+</head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><a class="brand" href="../../"><span class="brand-icon" aria-hidden="true">▥</span> frame<span class="brand-light">by</span>frame<span class="version">RC</span></a>
+<nav aria-label="Main navigation"><a href="../../#playground">Playground</a><a href="../../docs/recipes/basic-axes.html">Documentation</a><a href="../../docs/guides/performance.html">Performance</a><a class="github" href="https://github.com/mariozenmedina/frame-by-frame">GitHub ↗</a></nav>
+<button class="search-open" type="button">Search docs <kbd>/</kbd></button></header>
+<dialog id="search-dialog" aria-labelledby="search-title"><div class="dialog-head"><h2 id="search-title">Find your next frame.</h2><button id="search-close" aria-label="Close search">×</button></div><label for="search-input">Search the documentation</label><input id="search-input" type="search" placeholder="Try loading, canvas, Vue…" autocomplete="off"><ul id="search-results"></ul><p id="search-status" role="status"></p></dialog>
+<div class="docs-layout"><aside class="sidebar"><details open><summary>Documentation</summary><h3>Start here</h3><a href="../../docs/README.html">Documentation</a><a href="../../docs/recipes/basic-axes.html">Vertical, horizontal, and simultaneous axes</a><a href="../../docs/recipes/canvas.html">Opt-in canvas rendering</a><a href="../../docs/recipes/framework-lifecycle.html">SSR and framework lifecycle</a><a href="../../docs/recipes/loading-and-readiness.html">Loading and readiness</a><a href="../../docs/recipes/multi-clip-easing.html">Multi-clip timelines and easing</a><a href="../../docs/recipes/README.html">Recipes</a><a href="../../docs/recipes/responsive-and-reduced-motion.html">Responsive timelines and reduced motion</a><h3>API reference</h3><a href="../../docs/api/canvas.html" aria-current="page">2D canvas renderer</a><a href="../../docs/api/controller.html">Scroll controller API</a><a href="../../docs/api/timeline.html">Timeline mapping API</a><a href="../../docs/api/video.html">Native video renderer</a><h3>Guides</h3><a href="../../docs/guides/accessibility.html">Accessibility</a><a href="../../docs/guides/browser-support.html">Browser support and operator validation</a><a href="../../docs/guides/demo-media.html">Demo media: sources, credits, and preparation</a><a href="../../docs/guides/documentation-site.html">Documentation site</a><a href="../../docs/guides/media-preparation.html">Media preparation</a><a href="../../docs/guides/offline.html">Downloaded bytes, frames, and offline use</a><a href="../../docs/guides/performance.html">Performance</a><a href="../../docs/guides/README.html">Guides</a><a href="../../docs/guides/releasing.html">Release maintainer guide</a><h3>Project</h3><a href="../../docs/browser-validation-results.html">Browser validation results</a><a href="../../docs/troubleshooting.html">Troubleshooting</a><a href="../../docs/v1-acceptance.html">Version 1 acceptance matrix</a><a href="../../CONTRIBUTING.html">Contributing to frame-by-frame</a><a href="../../GOVERNANCE.html">Governance</a><a href="../../SUPPORT.html">Support</a><a href="../../SECURITY.html">Security Policy</a><h3>Decisions &amp; releases</h3><a href="../../docs/decisions/0001-package-foundation.html">0001. Package foundation</a><a href="../../docs/decisions/0002-timeline-mapping-contract.html">0002. Timeline mapping contract</a><a href="../../docs/decisions/0003-shared-scroll-controller.html">0003. Shared scroll controller</a><a href="../../docs/decisions/0004-native-video-renderer.html">Native video ownership and bounded seeking</a><a href="../../docs/decisions/0005-advanced-media-loading.html">Advanced media loading and readiness coordination</a><a href="../../docs/decisions/0006-responsive-preferences.html">Responsive overrides and environment preferences</a><a href="../../docs/decisions/0007-opt-in-canvas-renderer.html">Opt-in video-backed canvas renderer</a><a href="../../docs/decisions/0008-v1-contract-hardening.html">Freeze the v1 surface and activate package entries</a><a href="../../docs/decisions/0009-performance-and-supply-chain-gates.html">Enforce deterministic performance and supply-chain gates</a><a href="../../docs/decisions/0010-documentation-architecture.html">Use a task-oriented documentation architecture</a><a href="../../docs/decisions/0011-operator-browser-validation.html">Keep real-browser validation operator-only</a><a href="../../docs/decisions/0012-v1-release-governance.html">Stage version 1 releases behind explicit approval</a><a href="../../docs/decisions/0013-media-lifecycle-and-scroll-cost.html">Preserve media work and avoid unobserved scroll snapshots</a><a href="../../docs/decisions/0014-documentation-site-and-offline-media.html">Integrated documentation and application-owned offline media</a><a href="../../docs/releases/v1.0.0-rc.1.html">`@frame-by-frame/core` 1.0.0-rc.1</a><a href="../../CHANGELOG.html">Changelog</a></details></aside><main class="prose" id="main"><div class="doc-meta"><span>DEVELOPMENT DOCS · 472192a</span><a href="https://github.com/mariozenmedina/frame-by-frame/blob/472192a/docs/api/canvas.md">View source ↗</a></div><h1 id="2d-canvas-renderer"><a class="heading-anchor" href="#2d-canvas-renderer">2D canvas renderer</a></h1><p>The optional canvas renderer uses an <code>HTMLVideoElement</code> as its decoder and copies decoded frames into a visible <code>HTMLCanvasElement</code>. It is useful for explicit cropping, a canvas-only presentation surface, and future composition work. Native video remains the smaller and more efficient default.</p>
+<blockquote>
+<p>[!IMPORTANT]
+Canvas adds a decoded-frame copy, bitmap sizing work, and additional CORS constraints. Prefer the root native-video entry unless the application specifically needs a canvas surface.</p>
+</blockquote>
+<h2 id="opt-in-entry-point"><a class="heading-anchor" href="#opt-in-entry-point">Opt-in entry point</a></h2><p>Canvas runtime code is available only from the dedicated entry point. The returned controller may combine video and canvas bindings:</p>
+<pre><code class="language-ts">import { createFrameByFrame } from &#39;@frame-by-frame/core/canvas&#39;;
+
+const controller = createFrameByFrame({
+  axes: {
+    y: {
+      bindings: [
+        {
+          id: &#39;product&#39;,
+          renderer: &#39;canvas&#39;,
+          target: &#39;#product-canvas&#39;,
+          clips: [
+            {
+              id: &#39;turntable&#39;,
+              sources: [{ src: &#39;/product.mp4&#39;, type: &#39;video/mp4&#39; }],
+              crossOrigin: &#39;anonymous&#39;,
+              preload: &#39;auto&#39;,
+            },
+          ],
+          canvas: {
+            fit: &#39;cover&#39;,
+            pixelRatio: &#39;device&#39;,
+            imageSmoothingEnabled: true,
+          },
+          segments: [
+            {
+              scroll: [0, 1],
+              scrollUnit: &#39;progress&#39;,
+              clip: &#39;turntable&#39;,
+              media: [0, 8],
+            },
+          ],
+        },
+      ],
+    },
+  },
+});
+
+await controller.mount();
+await controller.whenReady();
+</code></pre>
+<p>The root <code>@frame-by-frame/core</code> factory remains video-only. Importing the canvas entry is the explicit choice that includes the adapter.</p>
+<h2 id="canvas-and-decoder-ownership"><a class="heading-anchor" href="#canvas-and-decoder-ownership">Canvas and decoder ownership</a></h2><p>A canvas binding requires <code>renderer: &#39;canvas&#39;</code> and exactly one visible-target mode:</p>
+<ul>
+<li><code>target</code> resolves an existing <code>HTMLCanvasElement</code>;</li>
+<li><code>mountTo</code> resolves an <code>HTMLElement</code> where the package creates a canvas.</li>
+</ul>
+<p><code>controller.getTarget(id)</code> returns the visible canvas. A created canvas is removed during destruction; a supplied canvas is never removed and its CSS is not rewritten.</p>
+<p>The package creates an owned, detached video decoder by default. Applications that already manage a decoder may provide it explicitly:</p>
+<pre><code class="language-ts">canvas: {
+  decoderTarget: () =&gt; document.querySelector&lt;HTMLVideoElement&gt;(&#39;#decoder&#39;),
+}
+</code></pre>
+<p>Supplied decoders use the same best-effort property and attribute restoration as supplied native-video targets. Owned decoders are cleared and released. Active bindings cannot share a visible canvas or decoder video, including across controllers created from different package entry points.</p>
+<h2 id="fit-modes"><a class="heading-anchor" href="#fit-modes">Fit modes</a></h2><p>Decoded frames use centered rectangles and do not destructively clear the visible bitmap before a
+replacement is drawable. A backing-resolution change is staged in a short-lived internal buffer so
+the previous bitmap survives until the resized replacement succeeds:</p>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>contain</code></td>
+<td>Shows the complete frame with transparent letterboxing. This is default.</td>
+</tr>
+<tr>
+<td><code>cover</code></td>
+<td>Fills the bitmap and crops the source evenly around its center.</td>
+</tr>
+<tr>
+<td><code>fill</code></td>
+<td>Fills both dimensions without preserving the source aspect ratio.</td>
+</tr>
+<tr>
+<td><code>none</code></td>
+<td>Uses intrinsic source dimensions in CSS pixels and centers the result.</td>
+</tr>
+</tbody></table>
+<p>Alignment, custom drawing callbacks, filters, overlays, pixel reads, WebGL, and WebGPU are outside the v1 canvas contract.</p>
+<h2 id="css-size-and-bitmap-resolution"><a class="heading-anchor" href="#css-size-and-bitmap-resolution">CSS size and bitmap resolution</a></h2><p>The application owns CSS layout. The renderer reads <code>clientWidth</code> and <code>clientHeight</code> during mount, <code>refresh()</code>, and coalesced resize work, then updates only the canvas <code>width</code> and <code>height</code> bitmap attributes.</p>
+<p><code>pixelRatio</code> accepts a finite positive number or <code>device</code>, which is the default. Device ratio produces a sharper bitmap but increases memory and copy work approximately with the number of pixels. A fixed value such as <code>1</code> is appropriate when predictable cost matters more than high-density output.</p>
+<p>Zero-sized targets defer drawing until a later resize or manual <code>refresh()</code>. A resize redraws the
+latest decoded frame without submitting another media seek. If decoding or a seek is still pending,
+the previous successful bitmap remains visible and its backing resolution is updated only when the
+replacement frame can be committed. No canvas measurement or drawing occurs in the raw scroll event
+handler.</p>
+<h2 id="loading-and-readiness"><a class="heading-anchor" href="#loading-and-readiness">Loading and readiness</a></h2><p>Canvas bindings reuse the native renderer&#39;s ordered sources, full-preload cache, on-demand triggers, latest-value-wins seek scheduling, frame snapping, and cleanup.</p>
+<p>A canvas needs decoded pixels rather than metadata alone. For an activated canvas clip, public <code>preload: &#39;metadata&#39;</code> is therefore advanced internally to first-renderable-data readiness without implying a full-file download. <code>load()</code> preserves the controller-wide contract and resolves at metadata. <code>whenReady()</code> additionally waits for the first required successful canvas draw.</p>
+<p>A terminal decoder error rejects pending first-draw readiness and stops draw retries. Reduced-motion
+disable releases pending draw waiters so readiness follows the disabled state. Both retain any
+previously successful visible bitmap.</p>
+<p><code>preload: &#39;none&#39;</code> and on-demand work that has not been activated do not block <code>whenReady()</code>. Full
+preload owns complete encoded bytes, not a cache of decoded frames. It may hold a fetched blob,
+object URL, canvas buffers, and decoder buffers at the same time, so it can make startup or memory
+pressure worse on mobile hardware.</p>
+<p>The public <code>frame</code> event is emitted only after the decoded frame is committed to the visible canvas.
+A seek or loaded-data event provides a deterministic fallback for detached decoders;
+<code>requestVideoFrameCallback()</code> improves timing when the browser exposes it but is never the only
+canvas draw signal. While a requested frame is pending, the renderer may use a small bounded set of
+coalesced <code>requestAnimationFrame()</code> retries. It cancels them on success or lifecycle changes and
+does not run a permanent animation loop while idle.</p>
+<h2 id="responsive-behavior-and-preferences"><a class="heading-anchor" href="#responsive-behavior-and-preferences">Responsive behavior and preferences</a></h2><p>Breakpoints may shallowly override <code>fit</code>, <code>pixelRatio</code>, and <code>imageSmoothingEnabled</code>. They cannot replace <code>decoderTarget</code>, the visible target, mount container, binding ID, axis, or renderer. Presentation-only changes redraw the current frame without reloading media.</p>
+<p>Reduced-motion endpoint modes draw the selected first or last timeline frame. Disable mode releases media work while retaining the visible canvas element. Document visibility suspension keeps the last bitmap visible, pauses new seek/draw work, and synchronizes the latest desired frame after visibility returns.</p>
+<h2 id="cors-and-tainted-canvases"><a class="heading-anchor" href="#cors-and-tainted-canvases">CORS and tainted canvases</a></h2><p>Cross-origin video drawn to canvas requires a compatible clip <code>crossOrigin</code> value and server response. <code>crossOrigin: &#39;anonymous&#39;</code> must be set before the source loads, and the media server must authorize the application origin.</p>
+<p>A browser may allow drawing while marking the canvas as tainted. Taint prevents later pixel reads and exports such as <code>getImageData()</code> or <code>toBlob()</code>. The package does not expose those operations and cannot diagnose taint proactively without performing one. If the browser rejects <code>drawImage()</code> with <code>SecurityError</code>, the binding reports <code>CANVAS_SECURITY_ERROR</code>; other draw failures use <code>CANVAS_DRAW_FAILED</code>. A missing 2D context uses <code>CANVAS_CONTEXT_UNAVAILABLE</code>.</p>
+<p>These failures stay on the affected binding and emit <code>error</code> without stopping unrelated bindings or the scroll controller.</p>
+</main><aside class="toc"><span class="eyebrow">On this page</span><a href="#opt-in-entry-point">Opt-in entry point</a><a href="#canvas-and-decoder-ownership">Canvas and decoder ownership</a><a href="#fit-modes">Fit modes</a><a href="#css-size-and-bitmap-resolution">CSS size and bitmap resolution</a><a href="#loading-and-readiness">Loading and readiness</a><a href="#responsive-behavior-and-preferences">Responsive behavior and preferences</a><a href="#cors-and-tainted-canvases">CORS and tainted canvases</a></aside></div>
+<footer class="site-footer"><a class="brand" href="../../">frame<span class="brand-light">by</span>frame</a><p>Native scroll. Your timeline. Small core.</p><div><a href="../../docs/guides/demo-media.html">Media & credits</a><a href="../../docs/guides/offline.html">Offline guide</a><a href="../../CONTRIBUTING.html">Contribute</a></div><small>MIT library · Media CC BY 3.0 · Development preview, not a new npm release.</small></footer>
+</body></html>

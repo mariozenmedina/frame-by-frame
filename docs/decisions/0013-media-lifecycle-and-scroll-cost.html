@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en" data-root="../../"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A small TypeScript library for scroll-driven video. Learn timelines, try native video and canvas, and build with predictable loading and cleanup.">
+<meta name="theme-color" content="#f2f0e9"><title>ADR 0013: Preserve media work and avoid unobserved scroll snapshots · frame-by-frame</title>  <script type="module" crossorigin src="../../assets/app-DlIIDxqZ.js"></script>
+  <link rel="stylesheet" crossorigin href="../../assets/app-BZSOIl87.css">
+</head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><a class="brand" href="../../"><span class="brand-icon" aria-hidden="true">▥</span> frame<span class="brand-light">by</span>frame<span class="version">RC</span></a>
+<nav aria-label="Main navigation"><a href="../../#playground">Playground</a><a href="../../docs/recipes/basic-axes.html">Documentation</a><a href="../../docs/guides/performance.html">Performance</a><a class="github" href="https://github.com/mariozenmedina/frame-by-frame">GitHub ↗</a></nav>
+<button class="search-open" type="button">Search docs <kbd>/</kbd></button></header>
+<dialog id="search-dialog" aria-labelledby="search-title"><div class="dialog-head"><h2 id="search-title">Find your next frame.</h2><button id="search-close" aria-label="Close search">×</button></div><label for="search-input">Search the documentation</label><input id="search-input" type="search" placeholder="Try loading, canvas, Vue…" autocomplete="off"><ul id="search-results"></ul><p id="search-status" role="status"></p></dialog>
+<div class="docs-layout"><aside class="sidebar"><details open><summary>Documentation</summary><h3>Start here</h3><a href="../../docs/README.html">Documentation</a><a href="../../docs/recipes/basic-axes.html">Vertical, horizontal, and simultaneous axes</a><a href="../../docs/recipes/canvas.html">Opt-in canvas rendering</a><a href="../../docs/recipes/framework-lifecycle.html">SSR and framework lifecycle</a><a href="../../docs/recipes/loading-and-readiness.html">Loading and readiness</a><a href="../../docs/recipes/multi-clip-easing.html">Multi-clip timelines and easing</a><a href="../../docs/recipes/README.html">Recipes</a><a href="../../docs/recipes/responsive-and-reduced-motion.html">Responsive timelines and reduced motion</a><h3>API reference</h3><a href="../../docs/api/canvas.html">2D canvas renderer</a><a href="../../docs/api/controller.html">Scroll controller API</a><a href="../../docs/api/timeline.html">Timeline mapping API</a><a href="../../docs/api/video.html">Native video renderer</a><h3>Guides</h3><a href="../../docs/guides/accessibility.html">Accessibility</a><a href="../../docs/guides/browser-support.html">Browser support and operator validation</a><a href="../../docs/guides/demo-media.html">Demo media: sources, credits, and preparation</a><a href="../../docs/guides/documentation-site.html">Documentation site</a><a href="../../docs/guides/media-preparation.html">Media preparation</a><a href="../../docs/guides/offline.html">Downloaded bytes, frames, and offline use</a><a href="../../docs/guides/performance.html">Performance</a><a href="../../docs/guides/README.html">Guides</a><a href="../../docs/guides/releasing.html">Release maintainer guide</a><h3>Project</h3><a href="../../docs/browser-validation-results.html">Browser validation results</a><a href="../../docs/troubleshooting.html">Troubleshooting</a><a href="../../docs/v1-acceptance.html">Version 1 acceptance matrix</a><a href="../../CONTRIBUTING.html">Contributing to frame-by-frame</a><a href="../../GOVERNANCE.html">Governance</a><a href="../../SUPPORT.html">Support</a><a href="../../SECURITY.html">Security Policy</a><h3>Decisions &amp; releases</h3><a href="../../docs/decisions/0001-package-foundation.html">0001. Package foundation</a><a href="../../docs/decisions/0002-timeline-mapping-contract.html">0002. Timeline mapping contract</a><a href="../../docs/decisions/0003-shared-scroll-controller.html">0003. Shared scroll controller</a><a href="../../docs/decisions/0004-native-video-renderer.html">Native video ownership and bounded seeking</a><a href="../../docs/decisions/0005-advanced-media-loading.html">Advanced media loading and readiness coordination</a><a href="../../docs/decisions/0006-responsive-preferences.html">Responsive overrides and environment preferences</a><a href="../../docs/decisions/0007-opt-in-canvas-renderer.html">Opt-in video-backed canvas renderer</a><a href="../../docs/decisions/0008-v1-contract-hardening.html">Freeze the v1 surface and activate package entries</a><a href="../../docs/decisions/0009-performance-and-supply-chain-gates.html">Enforce deterministic performance and supply-chain gates</a><a href="../../docs/decisions/0010-documentation-architecture.html">Use a task-oriented documentation architecture</a><a href="../../docs/decisions/0011-operator-browser-validation.html">Keep real-browser validation operator-only</a><a href="../../docs/decisions/0012-v1-release-governance.html">Stage version 1 releases behind explicit approval</a><a href="../../docs/decisions/0013-media-lifecycle-and-scroll-cost.html" aria-current="page">Preserve media work and avoid unobserved scroll snapshots</a><a href="../../docs/decisions/0014-documentation-site-and-offline-media.html">Integrated documentation and application-owned offline media</a><a href="../../docs/releases/v1.0.0-rc.1.html">`@frame-by-frame/core` 1.0.0-rc.1</a><a href="../../CHANGELOG.html">Changelog</a></details></aside><main class="prose" id="main"><div class="doc-meta"><span>DEVELOPMENT DOCS · 472192a</span><a href="https://github.com/mariozenmedina/frame-by-frame/blob/472192a/docs/decisions/0013-media-lifecycle-and-scroll-cost.md">View source ↗</a></div><h1 id="adr-0013-preserve-media-work-and-avoid-unobserved-scroll-snapshots"><a class="heading-anchor" href="#adr-0013-preserve-media-work-and-avoid-unobserved-scroll-snapshots">ADR 0013: Preserve media work and avoid unobserved scroll snapshots</a></h1><ul>
+<li>Status: Proposed</li>
+<li>Date: 2026-12-07</li>
+<li>Related: <a href="https://github.com/mariozenmedina/frame-by-frame/issues/37">Issue #37</a></li>
+</ul>
+<h2 id="context"><a class="heading-anchor" href="#context">Context</a></h2><p>The operator reports stalls both within a clip and across clip boundaries. The current
+single-decoder design cannot establish whether encoding, native seeking, canvas copying,
+source replacement, or application work dominates those stalls without device measurements.
+The v1 API remains frozen, and agents do not run browser tests.</p>
+<p>The code audit identified independently reproducible defects and unnecessary work:</p>
+<ul>
+<li>An aborted full preload can fall through to the next source after its owner has released it.</li>
+<li>A released owner can remain blocked on a download that another owner still needs.</li>
+<li>A response finishing after its final release can create an unowned object URL.</li>
+<li>Canvas readiness can remain pending after a decoder error while awaiting the first draw.</li>
+<li>Changing only seek tolerance or video flags reloads the source and discards cached assets.</li>
+<li>Resuming a hidden document can restart an already loading source.</li>
+<li>Media events and scroll updates construct complete controller snapshots without subscribers.</li>
+</ul>
+<h2 id="decision"><a class="heading-anchor" href="#decision">Decision</a></h2><p>Keep the existing timeline mapping, one decoder per binding, one seek in flight, and latest
+pending destination. Correct lifecycle ownership and remove unnecessary work before changing
+the rendering strategy.</p>
+<p>Each full-preload preparation has its own cancellation state and readiness settlement,
+independent of the shared request. Releasing an owner stops fallback attempts and invalidates
+its readiness generation immediately. Remaining owners keep their shared request. The asset
+cache checks cancellation after asynchronous response/body boundaries before creating a URL.</p>
+<p>Canvas propagates terminal decoder errors to pending first-draw callers and cancels retries.
+Reduced-motion disable releases those callers so readiness can follow the disabled generation.
+Neither transition clears an already retained bitmap.</p>
+<p>Responsive updates compare clips and loading policy separately from seek tolerance and video
+flags. With unchanged media resources, update settings in place and retain the source, asset
+references, observer, pending seek, and readiness callers. An in-flight source also survives
+document suspension and restoration. Actual clip or loading-policy changes still replace media.</p>
+<p>Construct scroll and media event snapshots only when the corresponding event has listeners.
+Preserve synchronous delivery and detached, immutable snapshots for subscribers. Do not cache
+one snapshot across different media events: those events can describe different states within
+one scroll pass, and listeners may make reentrant controller calls.</p>
+<h2 id="consequences"><a class="heading-anchor" href="#consequences">Consequences</a></h2><ul>
+<li>Public types, event payloads, entry points, defaults, and bundle budgets stay unchanged.</li>
+<li>In the deterministic ten-binding scenario, an unobserved scroll pass reads renderer state
+zero times instead of 120. One <code>update</code> subscriber requires ten reads for one aggregate snapshot.
+These are operation counts, not FPS or device-latency measurements.</li>
+<li>Subscribers to per-binding <code>frame</code> or <code>seekrequest</code> still pay for complete event snapshots.</li>
+<li>Full preload still owns encoded bytes, waits for complete downloads, and can be expensive on mobile.</li>
+<li>A different clip still replaces the source on the same decoder. This change does not claim
+seamless transitions or eliminate arbitrary-seek latency.</li>
+<li>Browser, production-asset, and physical-device results remain pending with the operator.</li>
+</ul>
+<h2 id="deferred-alternatives-and-evidence-needed"><a class="heading-anchor" href="#deferred-alternatives-and-evidence-needed">Deferred alternatives and evidence needed</a></h2><p>Follow the <a href="../../docs/guides/performance.html#investigate-scrubbing-and-clip-transitions">performance investigation procedure</a>
+before choosing a new rendering strategy. Record the actual consumer configuration and asset
+metadata; compare frame snapping, native video, and canvas at a bounded pixel ratio; then isolate
+source replacement from an already pending seek.</p>
+<p>If a settled-boundary comparison isolates an additional source-switch stall, propose a bounded
+adjacent-decoder design for canvas: retain the visible decoder until the adjacent decoder has a
+drawable frame, limit owned decoders and bytes, and explicitly cancel preparation on reversal,
+replacement, suspension, unload, disable, and destroy. Define source errors and readiness before
+implementation. Native supplied-video identity must remain stable.</p>
+<p>Decoder-aware smoothing would trade visual continuity for input latency and needs explicit
+convergence and jump limits. Image sequences or WebCodecs would introduce new asset, decoding,
+and memory ownership contracts. Each alternative requires its own decision and operator evidence;
+none is enabled by this hardening change.</p>
+</main><aside class="toc"><span class="eyebrow">On this page</span><a href="#context">Context</a><a href="#decision">Decision</a><a href="#consequences">Consequences</a><a href="#deferred-alternatives-and-evidence-needed">Deferred alternatives and evidence needed</a></aside></div>
+<footer class="site-footer"><a class="brand" href="../../">frame<span class="brand-light">by</span>frame</a><p>Native scroll. Your timeline. Small core.</p><div><a href="../../docs/guides/demo-media.html">Media & credits</a><a href="../../docs/guides/offline.html">Offline guide</a><a href="../../CONTRIBUTING.html">Contribute</a></div><small>MIT library · Media CC BY 3.0 · Development preview, not a new npm release.</small></footer>
+</body></html>

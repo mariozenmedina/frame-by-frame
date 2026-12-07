@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en" data-root="../../"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A small TypeScript library for scroll-driven video. Learn timelines, try native video and canvas, and build with predictable loading and cleanup.">
+<meta name="theme-color" content="#f2f0e9"><title>`@frame-by-frame/core` 1.0.0-rc.1 · frame-by-frame</title>  <script type="module" crossorigin src="../../assets/app-DlIIDxqZ.js"></script>
+  <link rel="stylesheet" crossorigin href="../../assets/app-BZSOIl87.css">
+</head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><a class="brand" href="../../"><span class="brand-icon" aria-hidden="true">▥</span> frame<span class="brand-light">by</span>frame<span class="version">RC</span></a>
+<nav aria-label="Main navigation"><a href="../../#playground">Playground</a><a href="../../docs/recipes/basic-axes.html">Documentation</a><a href="../../docs/guides/performance.html">Performance</a><a class="github" href="https://github.com/mariozenmedina/frame-by-frame">GitHub ↗</a></nav>
+<button class="search-open" type="button">Search docs <kbd>/</kbd></button></header>
+<dialog id="search-dialog" aria-labelledby="search-title"><div class="dialog-head"><h2 id="search-title">Find your next frame.</h2><button id="search-close" aria-label="Close search">×</button></div><label for="search-input">Search the documentation</label><input id="search-input" type="search" placeholder="Try loading, canvas, Vue…" autocomplete="off"><ul id="search-results"></ul><p id="search-status" role="status"></p></dialog>
+<div class="docs-layout"><aside class="sidebar"><details open><summary>Documentation</summary><h3>Start here</h3><a href="../../docs/README.html">Documentation</a><a href="../../docs/recipes/basic-axes.html">Vertical, horizontal, and simultaneous axes</a><a href="../../docs/recipes/canvas.html">Opt-in canvas rendering</a><a href="../../docs/recipes/framework-lifecycle.html">SSR and framework lifecycle</a><a href="../../docs/recipes/loading-and-readiness.html">Loading and readiness</a><a href="../../docs/recipes/multi-clip-easing.html">Multi-clip timelines and easing</a><a href="../../docs/recipes/README.html">Recipes</a><a href="../../docs/recipes/responsive-and-reduced-motion.html">Responsive timelines and reduced motion</a><h3>API reference</h3><a href="../../docs/api/canvas.html">2D canvas renderer</a><a href="../../docs/api/controller.html">Scroll controller API</a><a href="../../docs/api/timeline.html">Timeline mapping API</a><a href="../../docs/api/video.html">Native video renderer</a><h3>Guides</h3><a href="../../docs/guides/accessibility.html">Accessibility</a><a href="../../docs/guides/browser-support.html">Browser support and operator validation</a><a href="../../docs/guides/demo-media.html">Demo media: sources, credits, and preparation</a><a href="../../docs/guides/documentation-site.html">Documentation site</a><a href="../../docs/guides/media-preparation.html">Media preparation</a><a href="../../docs/guides/offline.html">Downloaded bytes, frames, and offline use</a><a href="../../docs/guides/performance.html">Performance</a><a href="../../docs/guides/README.html">Guides</a><a href="../../docs/guides/releasing.html">Release maintainer guide</a><h3>Project</h3><a href="../../docs/browser-validation-results.html">Browser validation results</a><a href="../../docs/troubleshooting.html">Troubleshooting</a><a href="../../docs/v1-acceptance.html">Version 1 acceptance matrix</a><a href="../../CONTRIBUTING.html">Contributing to frame-by-frame</a><a href="../../GOVERNANCE.html">Governance</a><a href="../../SUPPORT.html">Support</a><a href="../../SECURITY.html">Security Policy</a><h3>Decisions &amp; releases</h3><a href="../../docs/decisions/0001-package-foundation.html">0001. Package foundation</a><a href="../../docs/decisions/0002-timeline-mapping-contract.html">0002. Timeline mapping contract</a><a href="../../docs/decisions/0003-shared-scroll-controller.html">0003. Shared scroll controller</a><a href="../../docs/decisions/0004-native-video-renderer.html">Native video ownership and bounded seeking</a><a href="../../docs/decisions/0005-advanced-media-loading.html">Advanced media loading and readiness coordination</a><a href="../../docs/decisions/0006-responsive-preferences.html">Responsive overrides and environment preferences</a><a href="../../docs/decisions/0007-opt-in-canvas-renderer.html">Opt-in video-backed canvas renderer</a><a href="../../docs/decisions/0008-v1-contract-hardening.html">Freeze the v1 surface and activate package entries</a><a href="../../docs/decisions/0009-performance-and-supply-chain-gates.html">Enforce deterministic performance and supply-chain gates</a><a href="../../docs/decisions/0010-documentation-architecture.html">Use a task-oriented documentation architecture</a><a href="../../docs/decisions/0011-operator-browser-validation.html">Keep real-browser validation operator-only</a><a href="../../docs/decisions/0012-v1-release-governance.html">Stage version 1 releases behind explicit approval</a><a href="../../docs/decisions/0013-media-lifecycle-and-scroll-cost.html">Preserve media work and avoid unobserved scroll snapshots</a><a href="../../docs/decisions/0014-documentation-site-and-offline-media.html">Integrated documentation and application-owned offline media</a><a href="../../docs/releases/v1.0.0-rc.1.html" aria-current="page">`@frame-by-frame/core` 1.0.0-rc.1</a><a href="../../CHANGELOG.html">Changelog</a></details></aside><main class="prose" id="main"><div class="doc-meta"><span>DEVELOPMENT DOCS · 472192a</span><a href="https://github.com/mariozenmedina/frame-by-frame/blob/472192a/docs/releases/v1.0.0-rc.1.md">View source ↗</a></div><h1 id="frame-by-framecore-100-rc1"><a class="heading-anchor" href="#frame-by-framecore-100-rc1"><code>@frame-by-frame/core</code> 1.0.0-rc.1</a></h1><ul>
+<li>Status: <strong>Release candidate</strong></li>
+<li>npm dist-tag: <code>next</code></li>
+<li>Git tag: <code>v1.0.0-rc.1</code></li>
+<li>Publication date: <code>2026-07-20</code></li>
+</ul>
+<p>This is the first public release candidate for the frozen version 1 core API. It is intended for integration, packaging, browser, and documentation feedback before stable <code>1.0.0</code>; it is not a stable production release.</p>
+<p>The candidate is distributed through npm under the <code>next</code> dist-tag. Stable consumers should wait for <code>1.0.0</code>.</p>
+<h2 id="install"><a class="heading-anchor" href="#install">Install</a></h2><pre><code class="language-sh">pnpm add @frame-by-frame/core@next
+# or
+npm install @frame-by-frame/core@next
+</code></pre>
+<p>Pin <code>1.0.0-rc.1</code> exactly when reproducible candidate testing matters. Do not use an unqualified <code>latest</code> install for this prerelease.</p>
+<h2 id="what-ships"><a class="heading-anchor" href="#what-ships">What ships</a></h2><ul>
+<li>deterministic pixel and normalized-progress timelines;</li>
+<li>forward, reverse, gap, multi-clip, and global or per-segment easing behavior;</li>
+<li>independent vertical, horizontal, and simultaneous scroll axes;</li>
+<li>native video rendering with bounded latest-value-wins seeking;</li>
+<li>native, full-file, manual, first-use, and viewport loading policies with aggregate readiness;</li>
+<li>ordered responsive replacements and reduced-motion behavior;</li>
+<li>opt-in video-backed 2D canvas rendering;</li>
+<li>SSR-safe ESM entries, public TypeScript declarations, and no runtime dependencies.</li>
+</ul>
+<h2 id="package-entries"><a class="heading-anchor" href="#package-entries">Package entries</a></h2><table>
+<thead>
+<tr>
+<th>Entry</th>
+<th>Contract</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>@frame-by-frame/core</code></td>
+<td>Recommended video-only controller, timeline, errors, and types</td>
+</tr>
+<tr>
+<td><code>@frame-by-frame/core/video</code></td>
+<td>Explicit alias for the root video-only API</td>
+</tr>
+<tr>
+<td><code>@frame-by-frame/core/canvas</code></td>
+<td>Opt-in factory supporting native-video and canvas bindings</td>
+</tr>
+<tr>
+<td><code>@frame-by-frame/core/types</code></td>
+<td>Runtime-empty, type-only entry</td>
+</tr>
+</tbody></table>
+<p>The package is ESM-only. Supported Node.js lines are <code>^22.18.0</code> and <code>^24.11.0</code>; browser consumers need an ESM-capable build pipeline.</p>
+<h2 id="compatibility-evidence"><a class="heading-anchor" href="#compatibility-evidence">Compatibility evidence</a></h2><p>The repository&#39;s deterministic gates cover behavior, types, coverage, SSR imports, package entries, installation from the locally packed tarball, bundle budgets, documentation, dependency review, and CodeQL. Real-browser evidence remains platform-qualified:</p>
+<ul>
+<li>the recorded Windows Professional 25H2 x64 run passed all 14 Chromium and 14 Firefox scenarios plus nine WebKit scenarios; five WebKit media-presentation cases were explicit Windows-only skips;</li>
+<li>issue <a href="https://github.com/mariozenmedina/frame-by-frame/issues/25">#25</a> contains a reported 14-of-14 WebKit run on macOS 14.6.1 Intel using Playwright&#39;s frozen macOS 14 WebKit build; its documentation contribution remains open;</li>
+<li>issue <a href="https://github.com/mariozenmedina/frame-by-frame/issues/27">#27</a> requests supplementary Linux evidence and does not block this candidate.</li>
+</ul>
+<p>Read the exact <a href="../../docs/browser-validation-results.html">browser validation record</a> and <a href="../../docs/guides/browser-support.html">browser-support guide</a>. These results do not imply support for every Safari release, WebKit build, operating system, architecture, codec, asset host, or device.</p>
+<h2 id="known-limitations"><a class="heading-anchor" href="#known-limitations">Known limitations</a></h2><ul>
+<li>Native video exposes approximate media times from browser events. <code>requestVideoFrameCallback()</code> improves observation where available, but the package does not guarantee frame-exact presentation across decoders.</li>
+<li>Codec selection, CORS, byte-range delivery, preload cost, memory pressure, and representative production assets remain integration responsibilities.</li>
+<li>Canvas rendering uses a video decoder and 2D copy; it is not a WebCodecs, WebGL, or WebGPU pipeline.</li>
+<li>Framework adapters are not included. Vue will be the first maintained example after the initial core release; other frameworks remain open to community proposals.</li>
+</ul>
+<h2 id="feedback-and-security"><a class="heading-anchor" href="#feedback-and-security">Feedback and security</a></h2><p>Use <a href="https://github.com/mariozenmedina/frame-by-frame/issues">GitHub issues</a> for reproducible bugs and focused integration feedback. Include the exact package version, browser and operating system, bundler or framework, media metadata, loading policy, and sanitized logs. Follow the <a href="../../SUPPORT.html">support policy</a> for usage questions and the <a href="../../SECURITY.html">security policy</a> for private vulnerability reporting.</p>
+<h2 id="publication-verification"><a class="heading-anchor" href="#publication-verification">Publication verification</a></h2><p>Publication is complete only after all of the following are true:</p>
+<ul>
+<li>the dated changelog and publishable validation pass;</li>
+<li>the version pull request is merged and <code>v1.0.0-rc.1</code> is an annotated, verified signed tag on <code>main</code>;</li>
+<li>the protected bootstrap workflow publishes the exact tarball with provenance to the <code>next</code> dist-tag;</li>
+<li>registry version, integrity, tarball, entry imports, and provenance are independently verified;</li>
+<li>the GitHub prerelease is created from the existing tag with these reviewed notes.</li>
+</ul>
+<p>The bootstrap token exists only long enough to create this first npm version. Subsequent releases use stage-only trusted publishing without a traditional publication token.</p>
+</main><aside class="toc"><span class="eyebrow">On this page</span><a href="#install">Install</a><a href="#what-ships">What ships</a><a href="#package-entries">Package entries</a><a href="#compatibility-evidence">Compatibility evidence</a><a href="#known-limitations">Known limitations</a><a href="#feedback-and-security">Feedback and security</a><a href="#publication-verification">Publication verification</a></aside></div>
+<footer class="site-footer"><a class="brand" href="../../">frame<span class="brand-light">by</span>frame</a><p>Native scroll. Your timeline. Small core.</p><div><a href="../../docs/guides/demo-media.html">Media & credits</a><a href="../../docs/guides/offline.html">Offline guide</a><a href="../../CONTRIBUTING.html">Contribute</a></div><small>MIT library · Media CC BY 3.0 · Development preview, not a new npm release.</small></footer>
+</body></html>

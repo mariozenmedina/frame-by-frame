@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en" data-root="../../"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A small TypeScript library for scroll-driven video. Learn timelines, try native video and canvas, and build with predictable loading and cleanup.">
+<meta name="theme-color" content="#f2f0e9"><title>Native video renderer · frame-by-frame</title>  <script type="module" crossorigin src="../../assets/app-DlIIDxqZ.js"></script>
+  <link rel="stylesheet" crossorigin href="../../assets/app-BZSOIl87.css">
+</head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><a class="brand" href="../../"><span class="brand-icon" aria-hidden="true">▥</span> frame<span class="brand-light">by</span>frame<span class="version">RC</span></a>
+<nav aria-label="Main navigation"><a href="../../#playground">Playground</a><a href="../../docs/recipes/basic-axes.html">Documentation</a><a href="../../docs/guides/performance.html">Performance</a><a class="github" href="https://github.com/mariozenmedina/frame-by-frame">GitHub ↗</a></nav>
+<button class="search-open" type="button">Search docs <kbd>/</kbd></button></header>
+<dialog id="search-dialog" aria-labelledby="search-title"><div class="dialog-head"><h2 id="search-title">Find your next frame.</h2><button id="search-close" aria-label="Close search">×</button></div><label for="search-input">Search the documentation</label><input id="search-input" type="search" placeholder="Try loading, canvas, Vue…" autocomplete="off"><ul id="search-results"></ul><p id="search-status" role="status"></p></dialog>
+<div class="docs-layout"><aside class="sidebar"><details open><summary>Documentation</summary><h3>Start here</h3><a href="../../docs/README.html">Documentation</a><a href="../../docs/recipes/basic-axes.html">Vertical, horizontal, and simultaneous axes</a><a href="../../docs/recipes/canvas.html">Opt-in canvas rendering</a><a href="../../docs/recipes/framework-lifecycle.html">SSR and framework lifecycle</a><a href="../../docs/recipes/loading-and-readiness.html">Loading and readiness</a><a href="../../docs/recipes/multi-clip-easing.html">Multi-clip timelines and easing</a><a href="../../docs/recipes/README.html">Recipes</a><a href="../../docs/recipes/responsive-and-reduced-motion.html">Responsive timelines and reduced motion</a><h3>API reference</h3><a href="../../docs/api/canvas.html">2D canvas renderer</a><a href="../../docs/api/controller.html">Scroll controller API</a><a href="../../docs/api/timeline.html">Timeline mapping API</a><a href="../../docs/api/video.html" aria-current="page">Native video renderer</a><h3>Guides</h3><a href="../../docs/guides/accessibility.html">Accessibility</a><a href="../../docs/guides/browser-support.html">Browser support and operator validation</a><a href="../../docs/guides/demo-media.html">Demo media: sources, credits, and preparation</a><a href="../../docs/guides/documentation-site.html">Documentation site</a><a href="../../docs/guides/media-preparation.html">Media preparation</a><a href="../../docs/guides/offline.html">Downloaded bytes, frames, and offline use</a><a href="../../docs/guides/performance.html">Performance</a><a href="../../docs/guides/README.html">Guides</a><a href="../../docs/guides/releasing.html">Release maintainer guide</a><h3>Project</h3><a href="../../docs/browser-validation-results.html">Browser validation results</a><a href="../../docs/troubleshooting.html">Troubleshooting</a><a href="../../docs/v1-acceptance.html">Version 1 acceptance matrix</a><a href="../../CONTRIBUTING.html">Contributing to frame-by-frame</a><a href="../../GOVERNANCE.html">Governance</a><a href="../../SUPPORT.html">Support</a><a href="../../SECURITY.html">Security Policy</a><h3>Decisions &amp; releases</h3><a href="../../docs/decisions/0001-package-foundation.html">0001. Package foundation</a><a href="../../docs/decisions/0002-timeline-mapping-contract.html">0002. Timeline mapping contract</a><a href="../../docs/decisions/0003-shared-scroll-controller.html">0003. Shared scroll controller</a><a href="../../docs/decisions/0004-native-video-renderer.html">Native video ownership and bounded seeking</a><a href="../../docs/decisions/0005-advanced-media-loading.html">Advanced media loading and readiness coordination</a><a href="../../docs/decisions/0006-responsive-preferences.html">Responsive overrides and environment preferences</a><a href="../../docs/decisions/0007-opt-in-canvas-renderer.html">Opt-in video-backed canvas renderer</a><a href="../../docs/decisions/0008-v1-contract-hardening.html">Freeze the v1 surface and activate package entries</a><a href="../../docs/decisions/0009-performance-and-supply-chain-gates.html">Enforce deterministic performance and supply-chain gates</a><a href="../../docs/decisions/0010-documentation-architecture.html">Use a task-oriented documentation architecture</a><a href="../../docs/decisions/0011-operator-browser-validation.html">Keep real-browser validation operator-only</a><a href="../../docs/decisions/0012-v1-release-governance.html">Stage version 1 releases behind explicit approval</a><a href="../../docs/decisions/0013-media-lifecycle-and-scroll-cost.html">Preserve media work and avoid unobserved scroll snapshots</a><a href="../../docs/decisions/0014-documentation-site-and-offline-media.html">Integrated documentation and application-owned offline media</a><a href="../../docs/releases/v1.0.0-rc.1.html">`@frame-by-frame/core` 1.0.0-rc.1</a><a href="../../CHANGELOG.html">Changelog</a></details></aside><main class="prose" id="main"><div class="doc-meta"><span>DEVELOPMENT DOCS · 472192a</span><a href="https://github.com/mariozenmedina/frame-by-frame/blob/472192a/docs/api/video.md">View source ↗</a></div><h1 id="native-video-renderer"><a class="heading-anchor" href="#native-video-renderer">Native video renderer</a></h1><p>Each controller binding owns one native <code>HTMLVideoElement</code>. A binding can use an existing video through <code>target</code>, or ask the package to create one inside <code>mountTo</code>.</p>
+<p>This renderer is included by the root <code>@frame-by-frame/core</code> factory. The opt-in canvas entry reuses the same loading and seeking pipeline behind a visible canvas; see the <a href="../../docs/api/canvas.html">2D canvas renderer guide</a> for the additional frame-copy and sizing behavior.</p>
+<h2 id="entry-points"><a class="heading-anchor" href="#entry-points">Entry points</a></h2><p>The root import is the recommended native-video API:</p>
+<pre><code class="language-ts">import { createFrameByFrame } from &#39;@frame-by-frame/core&#39;;
+</code></pre>
+<p>Projects that prefer a renderer-named import may use the equivalent explicit alias:</p>
+<pre><code class="language-ts">import { createFrameByFrame } from &#39;@frame-by-frame/core/video&#39;;
+</code></pre>
+<p>Both entries expose the same factory, timeline helper, error class, and video-only TypeScript contract. Neither accepts canvas bindings. Canvas requires the dedicated <code>@frame-by-frame/core/canvas</code> entry.</p>
+<blockquote>
+<p>[!IMPORTANT]
+Native media APIs depend on browser, codec, server range support, and asset encoding. <code>frame-by-frame</code> bounds its scheduling work, but cannot guarantee exact frame presentation for every media file.</p>
+</blockquote>
+<h2 id="basic-configuration"><a class="heading-anchor" href="#basic-configuration">Basic configuration</a></h2><pre><code class="language-ts">const controller = createFrameByFrame({
+  axes: {
+    y: {
+      bindings: [
+        {
+          id: &#39;story&#39;,
+          target: () =&gt; document.querySelector&lt;HTMLVideoElement&gt;(&#39;#story-video&#39;),
+          clips: [
+            {
+              id: &#39;intro&#39;,
+              sources: [
+                { src: &#39;/media/intro.webm&#39;, type: &#39;video/webm; codecs=&quot;vp9&quot;&#39; },
+                { src: &#39;/media/intro.mp4&#39;, type: &#39;video/mp4&#39; },
+              ],
+              poster: &#39;/media/intro.jpg&#39;,
+              preload: &#39;metadata&#39;,
+            },
+            {
+              id: &#39;detail&#39;,
+              sources: [{ src: &#39;/media/detail.mp4&#39; }],
+            },
+          ],
+          segments: [
+            { scroll: [0, 600], clip: &#39;intro&#39;, media: [0, 5] },
+            { scroll: [600, 1200], clip: &#39;detail&#39;, media: [3, 9] },
+          ],
+        },
+      ],
+    },
+  },
+});
+
+await controller.mount();
+</code></pre>
+<p>Every clip ID must be unique within its binding. With multiple clips, every segment must name a configured clip. A single-clip binding may omit <code>segment.clip</code>.</p>
+<h2 id="targets-and-ownership"><a class="heading-anchor" href="#targets-and-ownership">Targets and ownership</a></h2><p><code>target</code> and <code>mountTo</code> accept a direct element, selector, or synchronous resolver. They are resolved by <code>mount()</code>, not by <code>createFrameByFrame()</code>. The resolved <code>target</code> must be a video; <code>mountTo</code> must be an HTML element.</p>
+<p>Only one mounted binding may control a video target at a time, including bindings in different controllers. A conflict rejects mount with <code>TARGET_CONFLICT</code>.</p>
+<p>For a created video, defaults are <code>muted: true</code>, <code>playsInline: true</code>, and <code>controls</code>, <code>autoplay</code>, and <code>loop</code> disabled. <code>video</code> overrides the first four configurable properties:</p>
+<pre><code class="language-ts">video: {
+  muted: true,
+  playsInline: true,
+  controls: false,
+  loop: false,
+}
+</code></pre>
+<p>For an existing video, only explicit overrides are applied. Destruction pauses and clears package media, restores the original relevant attributes and properties, and releases ownership. It does not promise to restore the previous decoded buffer, playback position, or displayed frame. A created video is removed from its container.</p>
+<p>Use <code>controller.getTarget(bindingId)</code> to access the mounted element. It returns <code>null</code> before mount and throws for unknown bindings or after destruction.</p>
+<h2 id="sources-and-loading"><a class="heading-anchor" href="#sources-and-loading">Sources and loading</a></h2><p>Source candidates are ordered. Candidates with a declared <code>type</code> are first filtered through <code>canPlayType()</code>; candidates without a type remain eligible. If a candidate emits a native media error, the next candidate is attempted. A terminal error is attached to that binding and emitted without stopping other bindings or the scroll controller.</p>
+<p><code>preload</code> accepts <code>none</code>, <code>metadata</code>, <code>auto</code>, or <code>full</code> and defaults to <code>metadata</code>. The first three values are native browser hints. In particular, <code>auto</code> is not a guarantee that the entire file was downloaded.</p>
+<p><code>full</code> is package-managed: the selected candidate is fetched into a <code>Blob</code>, an object URL is assigned to the active video, and the original source URL remains visible in state and errors. Immediate bindings prepare every full-preload clip, including inactive clips, without creating hidden video decoders. The assets remain reference-counted until <code>unload()</code> or <code>destroy()</code>.</p>
+<blockquote>
+<p>[!WARNING]
+Full preload owns complete encoded bytes; it does not pre-decode or cache every video frame. It
+may hold the downloaded <code>Blob</code>, its object URL, and browser decoder buffers at the same time. This
+can consume substantial memory or prevent a practical startup on mobile devices. Prefer native
+or on-demand loading when full-file ownership is unnecessary.</p>
+</blockquote>
+<p>Binding-level <code>loading</code> controls when work starts:</p>
+<pre><code class="language-ts">{
+  id: &#39;story&#39;,
+  target: &#39;#story-video&#39;,
+  clips: [
+    {
+      id: &#39;intro&#39;,
+      sources: [{ src: &#39;https://media.example.com/intro.mp4&#39;, type: &#39;video/mp4&#39; }],
+      preload: &#39;full&#39;,
+    },
+  ],
+  loading: {
+    mode: &#39;on-demand&#39;,
+    trigger: &#39;target-near-viewport&#39;,
+    rootMargin: &#39;500px 0px&#39;,
+    credentials: &#39;omit&#39;,
+    cache: &#39;default&#39;,
+  },
+  segments: [{ scroll: [0, 800], clip: &#39;intro&#39;, media: [0, 8] }],
+}
+</code></pre>
+<p>Loading is <code>immediate</code> by default. On-demand mode requires one explicit trigger:</p>
+<ul>
+<li><code>manual</code>: only <code>controller.load(id?)</code> activates the binding;</li>
+<li><code>target-near-viewport</code>: a one-shot <code>IntersectionObserver</code> activates it when the target enters <code>rootMargin</code>, which defaults to <code>0px</code>;</li>
+<li><code>first-use</code>: the first non-null timeline resolution activates the currently requested clip.</li>
+</ul>
+<p>Immediate, viewport-triggered, and manual activation prepare all configured full clips. <code>first-use</code> prepares only the clip reached by the timeline; later clips are fetched when first selected. Native preload hints still apply only to the active clip.</p>
+<p><code>credentials</code> and <code>cache</code> map to the corresponding Fetch API request options and are only valid when the binding has a full-preload clip. <code>only-if-cached</code> uses the Fetch-required <code>same-origin</code> mode and therefore cannot retrieve a cross-origin asset. Requests with the same resolved URL, credentials, and cache mode share one internal fetch across controllers. The request is aborted only after its last consumer releases it, and the object URL is revoked after its final reference is released.</p>
+<h2 id="cors-and-request-failures"><a class="heading-anchor" href="#cors-and-request-failures">CORS and request failures</a></h2><p>Full preload uses Fetch, so a cross-origin server must authorize the application origin with an appropriate <code>Access-Control-Allow-Origin</code> response. Setting the video&#39;s <code>crossOrigin</code> property does not bypass Fetch CORS checks.</p>
+<p>For credentialed cross-origin requests, configure <code>credentials: &#39;include&#39;</code> and ensure the server permits credentials for the explicit application origin. A wildcard origin cannot be used with credentials. Network, HTTP, CORS, URL, and object-URL failures try the next playable source before producing <code>FULL_PRELOAD_FAILED</code>.</p>
+<p>Mount starts the currently resolved clip but does not wait for the network or metadata. Explicit controls are available when an application needs them:</p>
+<pre><code class="language-ts">await controller.load(&#39;story&#39;); // resolves at loadedmetadata
+controller.unload(&#39;story&#39;); // clears and disables implicit loading
+await controller.load(&#39;story&#39;); // reloads the latest resolved clip
+</code></pre>
+<p>Omit the ID to affect every binding.</p>
+<p>Cancelling a full preload releases that binding&#39;s interest without trying another source. Other
+consumers of the same asset keep their shared request. Pending <code>whenReady()</code> calls follow the
+latest generation after unload, disable, or responsive replacement instead of waiting for a
+released shared download; destruction rejects with <code>CONTROLLER_DESTROYED</code>.</p>
+<h2 id="readiness-and-loading-screens"><a class="heading-anchor" href="#readiness-and-loading-screens">Readiness and loading screens</a></h2><p><code>mount()</code> remains independent from network speed: it resolves after targets, timelines, and automatic policies are initialized. Use <code>whenReady()</code> as the aggregate barrier for a loading screen:</p>
+<pre><code class="language-ts">await controller.mount();
+
+try {
+  await controller.whenReady();
+} finally {
+  document.querySelector(&#39;#loading-screen&#39;)?.remove();
+}
+</code></pre>
+<p>The current readiness cycle waits for every immediate full preload. For the active native clip, <code>metadata</code> waits for <code>loadedmetadata</code>, while <code>auto</code> and <code>full</code> wait for the first <code>loadeddata</code>. <code>none</code> and on-demand work that has not been triggered do not block. Multiple callers observe the same work, and a newer media generation supersedes obsolete clip readiness. A required failure rejects with <code>FrameByFrameError</code>; use <code>finally</code> when the loading screen must also close on failure.</p>
+<p><code>load()</code> remains the imperative operation and resolves at <code>loadedmetadata</code>. It activates manual bindings and can restart a binding after <code>unload()</code> or a failed full preload.</p>
+<p>Full preload progress is available in both state and events. <code>totalBytes</code> and <code>ratio</code> are <code>null</code> when the server omits a usable <code>Content-Length</code>:</p>
+<pre><code class="language-ts">controller.on(&#39;loadprogress&#39;, ({ bindingId, clipId, loadedBytes, totalBytes, ratio }) =&gt; {
+  updateLoadingScreen({ bindingId, clipId, loadedBytes, totalBytes, ratio });
+});
+</code></pre>
+<h2 id="responsive-media-and-preferences"><a class="heading-anchor" href="#responsive-media-and-preferences">Responsive media and preferences</a></h2><p>A committed breakpoint may replace <code>clips</code>, <code>segments</code>, or media option fields. The controller keeps the same claimed video target and renderer instance, supersedes obsolete readiness work, releases assets no longer owned by the binding, and applies the latest resolution. The complete candidate is validated first, so an invalid clip/segment combination never partially reconfigures a renderer.</p>
+<p>An active reduced-motion preference changes media behavior according to the controller&#39;s <code>reducedMotion</code> option. <code>first-frame</code> and <code>last-frame</code> keep normal loading policy but request one timeline endpoint. <code>disable</code> cancels new loading, seeking, and frame work and releases package-managed media references; <code>whenReady()</code> does not wait for disabled work. Returning to the normal preference restores the configured loading policy and synchronizes the latest scroll resolution. <code>ignore</code> leaves media behavior unchanged.</p>
+<p>Document visibility suspension is intentionally different from reduced-motion disable. Hiding a document pauses new seek and frame scheduling but keeps full-preload cache references and in-progress network ownership. Visibility restoration refreshes scroll metrics and resumes from the latest desired resolution.</p>
+<h2 id="seek-scheduling"><a class="heading-anchor" href="#seek-scheduling">Seek scheduling</a></h2><p>Timeline media values are seconds. Pixel or progress units apply only to the scroll side of each segment.</p>
+<p>The renderer assigns <code>HTMLMediaElement.currentTime</code>; it does not use approximate <code>fastSeek()</code>. Before metadata, only the latest target is retained. After metadata, the target is clamped to the known duration.</p>
+<p>At most one seek is in flight per binding. Further scroll updates replace one pending target, so obsolete seeks cannot accumulate. After native <code>seeked</code>, only the latest pending value is applied.</p>
+<p>Small target changes can be ignored with a non-negative finite epsilon:</p>
+<pre><code class="language-ts">seek: {
+  timeEpsilon: 0.001;
+} // default, in seconds
+</code></pre>
+<h2 id="frame-observation"><a class="heading-anchor" href="#frame-observation">Frame observation</a></h2><p>When <code>requestVideoFrameCallback()</code> exists, the renderer registers a one-shot callback for the latest requested frame and cancels stale callbacks on replacement, clip changes, unload, and destroy. The <code>frame</code> event exposes a stable subset:</p>
+<pre><code class="language-ts">controller.on(
+  &#39;frame&#39;,
+  ({ bindingId, clipId, presentedTime, expectedDisplayTime, width, height }) =&gt; {
+    // Observe presentation; do not use this event to enqueue another seek loop.
+  },
+);
+</code></pre>
+<p>Without that API, <code>loadeddata</code> and <code>seeked</code> emit an approximation based on <code>currentTime</code>. Frame observation reports what the browser exposed; it is not a cross-codec guarantee of exact presentation.</p>
+<h2 id="media-preparation"><a class="heading-anchor" href="#media-preparation">Media preparation</a></h2><p>Seek quality is partly an asset and delivery concern. Before shipping a scroll-driven experience:</p>
+<ul>
+<li>encode source variants that browsers in the project&#39;s support matrix can decode;</li>
+<li>keep source variants for one logical clip aligned to the same content timeline;</li>
+<li>choose dimensions and bitrate appropriate for the rendered size and target devices;</li>
+<li>use reasonably frequent keyframes when the experience needs responsive arbitrary seeks;</li>
+<li>serve the correct MIME type and support byte-range requests where the hosting stack permits;</li>
+<li>configure CORS when media and the application use different origins;</li>
+<li>validate forward and reverse ranges with the real production assets in every target browser.</li>
+</ul>
+<p>The package does not transcode or inspect media. Encoding, hosting, cache policy, and accessibility alternatives remain application responsibilities.</p>
+<h2 id="binding-media-state"><a class="heading-anchor" href="#binding-media-state">Binding media state</a></h2><p><code>getState().bindings[id]</code> includes:</p>
+<ul>
+<li><code>loadState</code>: <code>idle</code>, <code>loading</code>, <code>metadata</code>, <code>ready</code>, <code>error</code>, or <code>unloaded</code>;</li>
+<li><code>loadProgress</code>: full-preload byte progress keyed by clip ID;</li>
+<li><code>activeClipId</code> and <code>selectedSource</code>;</li>
+<li><code>duration</code> when finite metadata is available;</li>
+<li><code>appliedTime</code> from the latest submitted seek;</li>
+<li><code>presentedTime</code> from the latest observed frame;</li>
+<li><code>seeking</code> for an in-flight native seek;</li>
+<li><code>error</code> for the latest binding-scoped media failure.</li>
+</ul>
+<p>The timeline <code>resolution</code> remains separate. It describes the desired clip and time even while media is unloaded, loading, clamped, or failing.</p>
+</main><aside class="toc"><span class="eyebrow">On this page</span><a href="#entry-points">Entry points</a><a href="#basic-configuration">Basic configuration</a><a href="#targets-and-ownership">Targets and ownership</a><a href="#sources-and-loading">Sources and loading</a><a href="#cors-and-request-failures">CORS and request failures</a><a href="#readiness-and-loading-screens">Readiness and loading screens</a><a href="#responsive-media-and-preferences">Responsive media and preferences</a><a href="#seek-scheduling">Seek scheduling</a><a href="#frame-observation">Frame observation</a><a href="#media-preparation">Media preparation</a><a href="#binding-media-state">Binding media state</a></aside></div>
+<footer class="site-footer"><a class="brand" href="../../">frame<span class="brand-light">by</span>frame</a><p>Native scroll. Your timeline. Small core.</p><div><a href="../../docs/guides/demo-media.html">Media & credits</a><a href="../../docs/guides/offline.html">Offline guide</a><a href="../../CONTRIBUTING.html">Contribute</a></div><small>MIT library · Media CC BY 3.0 · Development preview, not a new npm release.</small></footer>
+</body></html>

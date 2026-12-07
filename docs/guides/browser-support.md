@@ -38,6 +38,26 @@ No browser result is implied by linting, type checking, building, or collecting 
 
 ## Operator runbook
 
+### Manual local server
+
+Run `pnpm dev` to build the library and serve the existing browser fixture at
+`http://127.0.0.1:4173`. This command does not open a browser or run Playwright.
+The fixture is a test harness, not a production application; its small synthetic
+videos do not establish performance with production assets.
+
+Open the URL yourself and activate a scenario in the browser console:
+
+```js
+await window.frameByFrameFixture.setup('document');
+await window.frameByFrameFixture.ready();
+```
+
+Scroll the page to exercise the video. For source changes, run `pnpm build:watch`
+in a second terminal and reload the page, then activate the scenario again.
+Stop the server with Ctrl+C before running `pnpm test:browser`, which uses the same port.
+
+### Automated suite
+
 From a clean checkout of the commit being validated:
 
 ```sh

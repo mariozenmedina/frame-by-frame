@@ -70,6 +70,7 @@
     "check:bundle": "node scripts/check-bundle-budget.mjs",
     "check:docs": "node scripts/check-doc-links.mjs",
     "check:release": "node scripts/check-release.mjs",
+    "dev": "pnpm build && node tests/browser/serve.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "generate:browser-media": "node scripts/generate-browser-media.mjs",

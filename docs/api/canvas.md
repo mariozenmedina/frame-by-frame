@@ -105,6 +105,10 @@ Canvas bindings reuse the native renderer's ordered sources, full-preload cache,
 
 A canvas needs decoded pixels rather than metadata alone. For an activated canvas clip, public `preload: 'metadata'` is therefore advanced internally to first-renderable-data readiness without implying a full-file download. `load()` preserves the controller-wide contract and resolves at metadata. `whenReady()` additionally waits for the first required successful canvas draw.
 
+A terminal decoder error rejects pending first-draw readiness and stops draw retries. Reduced-motion
+disable releases pending draw waiters so readiness follows the disabled state. Both retain any
+previously successful visible bitmap.
+
 `preload: 'none'` and on-demand work that has not been activated do not block `whenReady()`. Full
 preload owns complete encoded bytes, not a cache of decoded frames. It may hold a fetched blob,
 object URL, canvas buffers, and decoder buffers at the same time, so it can make startup or memory

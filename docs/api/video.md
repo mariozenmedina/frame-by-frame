@@ -148,6 +148,11 @@ await controller.load('story'); // reloads the latest resolved clip
 
 Omit the ID to affect every binding.
 
+Cancelling a full preload releases that binding's interest without trying another source. Other
+consumers of the same asset keep their shared request. Pending `whenReady()` calls follow the
+latest generation after unload, disable, or responsive replacement instead of waiting for a
+released shared download; destruction rejects with `CONTROLLER_DESTROYED`.
+
 ## Readiness and loading screens
 
 `mount()` remains independent from network speed: it resolves after targets, timelines, and automatic policies are initialized. Use `whenReady()` as the aggregate barrier for a loading screen:

@@ -52,6 +52,7 @@ This directory is the public documentation map for `frame-by-frame`. Version `1.
 - [ADR 0010: Documentation architecture](decisions/0010-documentation-architecture.md)
 - [ADR 0011: Operator-only browser validation](decisions/0011-operator-browser-validation.md)
 - [ADR 0012: Version 1 release governance](decisions/0012-v1-release-governance.md)
+- [ADR 0013: Media lifecycle and scroll cost (proposed)](decisions/0013-media-lifecycle-and-scroll-cost.md)
 
 ## Community
 

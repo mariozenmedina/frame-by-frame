@@ -1,3 +1,4 @@
+import { setImmediate } from 'node:timers/promises';
 import { describe, expect, it, vi } from 'vitest';
 
 import { compileControllerConfig } from '../src/core/controller-config.js';
@@ -87,6 +88,295 @@ const requestUrl = (input: RequestInfo | URL): string => {
 };
 
 describe('native video renderer', () => {
+  it.each(['metadata', 'full'] as const)(
+    'honors unload from a %s loadstart listener',
+    async (preload) => {
+      const target = new FakeVideoElement();
+      const fetch = vi.fn<typeof globalThis.fetch>();
+      const { dependencies } = createFullPreloadDependencies(fetch);
+      const renderer = createNativeVideoRenderer(
+        compileBinding(
+          target,
+          [
+            {
+              id: 'intro',
+              preload,
+              sources: [{ src: '/intro.mp4' }],
+            },
+          ],
+          { loading: { mode: 'on-demand', trigger: 'first-use' } },
+        ),
+        createHandle(target).handle,
+        (event) => {
+          if (event.type === 'loadstart') renderer.unload();
+        },
+        dependencies,
+      );
+      renderer.setResolution(resolveAt('intro', 1));
+      await renderer.whenReady();
+      expect(fetch).not.toHaveBeenCalled();
+      expect(target.getAttribute('src')).toBeNull();
+      expect(renderer.getState().loadState).toBe('unloaded');
+      renderer.destroy();
+    },
+  );
+
+  it('releases a fallback consumer acquired during a synchronous progress cancellation', async () => {
+    const target = new FakeVideoElement();
+    let fallbackSignal: AbortSignal | null | undefined;
+    const fetch = vi.fn<typeof globalThis.fetch>((input, init) => {
+      if (requestUrl(input).endsWith('/first.mp4'))
+        return Promise.resolve(new Response(null, { status: 503 }));
+      fallbackSignal = init?.signal;
+      return new Promise<Response>((_resolve, reject) => {
+        init?.signal?.addEventListener('abort', () => {
+          reject(new DOMException('cancelled', 'AbortError'));
+        });
+      });
+    });
+    const { dependencies, createObjectURL } = createFullPreloadDependencies(fetch);
+    const renderer = createNativeVideoRenderer(
+      compileBinding(target, [
+        {
+          id: 'intro',
+          preload: 'full',
+          sources: [{ src: '/first.mp4' }, { src: '/fallback.mp4' }],
+        },
+      ]),
+      createHandle(target).handle,
+      (event) => {
+        if (event.type === 'loadprogress') renderer.unload();
+      },
+      dependencies,
+    );
+    renderer.setResolution(resolveAt('intro', 1));
+    await renderer.whenReady();
+    await setImmediate();
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(fallbackSignal?.aborted).toBe(true);
+    expect(createObjectURL).not.toHaveBeenCalled();
+    expect(renderer.getState().loadState).toBe('unloaded');
+    renderer.destroy();
+  });
+
+  it.each(['unload', 'destroy', 'disable', 'replace'] as const)(
+    'cancels full-preload fallback and readiness on %s',
+    async (operation) => {
+      const target = new FakeVideoElement();
+      const fetch = vi.fn<typeof globalThis.fetch>(
+        (_input, init) =>
+          new Promise<Response>((_resolve, reject) => {
+            init?.signal?.addEventListener('abort', () => {
+              reject(new DOMException('cancelled', 'AbortError'));
+            });
+          }),
+      );
+      const { dependencies, createObjectURL } = createFullPreloadDependencies(fetch);
+      const events = vi.fn<(event: VideoRendererEvent) => void>();
+      const renderer = createNativeVideoRenderer(
+        compileBinding(target, [
+          {
+            id: 'intro',
+            preload: 'full',
+            sources: [{ src: '/first.mp4' }, { src: '/fallback.mp4' }],
+          },
+        ]),
+        createHandle(target).handle,
+        events,
+        dependencies,
+      );
+      renderer.setResolution(resolveAt('intro', 1));
+      const ready = renderer.whenReady().then(
+        () => 'ready',
+        (error: unknown) => (error as { code: string }).code,
+      );
+      if (operation === 'disable') renderer.setActivity('disabled');
+      else if (operation === 'replace') {
+        renderer
+          .prepareConfig(compileBinding(target, [{ id: 'intro', sources: [{ src: '/new.mp4' }] }]))
+          .commit();
+        renderer.setResolution(resolveAt('intro', 2));
+        target.emit('loadedmetadata');
+      } else renderer[operation]();
+      await expect(ready).resolves.toBe(operation === 'destroy' ? 'CONTROLLER_DESTROYED' : 'ready');
+      await setImmediate();
+      expect(fetch).toHaveBeenCalledOnce();
+      expect(createObjectURL).not.toHaveBeenCalled();
+      expect(events.mock.calls.filter(([event]) => event.type === 'error')).toEqual([]);
+      renderer.destroy();
+    },
+  );
+
+  it.each(['success', 'fallback'] as const)(
+    'settles released-owner readiness during a shared download ending in %s',
+    async (outcome) => {
+      let resolveResponse!: (response: Response) => void;
+      const fetch = vi.fn<typeof globalThis.fetch>((input) =>
+        requestUrl(input).endsWith('/fallback.mp4')
+          ? Promise.resolve(new Response(new Uint8Array([1])))
+          : new Promise<Response>((resolve) => {
+              resolveResponse = resolve;
+            }),
+      );
+      const { dependencies, revokeObjectURL } = createFullPreloadDependencies(fetch);
+      const targets = [new FakeVideoElement(), new FakeVideoElement()];
+      const renderers = targets.map((target) =>
+        createNativeVideoRenderer(
+          compileBinding(target, [
+            {
+              id: 'intro',
+              preload: 'full',
+              sources: [{ src: '/shared.mp4' }, { src: '/fallback.mp4' }],
+            },
+          ]),
+          createHandle(target).handle,
+          vi.fn(),
+          dependencies,
+        ),
+      );
+      const [first, second] = renderers;
+      if (first === undefined || second === undefined) throw new Error('Expected two renderers.');
+      first.setResolution(resolveAt('intro', 1));
+      second.setResolution(resolveAt('intro', 1));
+      const ready = first.whenReady();
+      first.unload();
+      await expect(ready).resolves.toBeUndefined();
+      expect(fetch.mock.calls[0]?.[1]?.signal?.aborted).toBe(false);
+      resolveResponse(
+        outcome === 'success'
+          ? new Response(new Uint8Array([1]))
+          : new Response(null, { status: 503 }),
+      );
+      await setImmediate();
+      expect(targets[0]?.getAttribute('src')).toBeNull();
+      expect(targets[1]?.getAttribute('src')).toMatch(/^blob:/);
+      expect(fetch).toHaveBeenCalledTimes(outcome === 'success' ? 1 : 2);
+      first.destroy();
+      expect(revokeObjectURL).not.toHaveBeenCalled();
+      second.destroy();
+      expect(revokeObjectURL).toHaveBeenCalledOnce();
+    },
+  );
+
+  it('keeps full assets and the viewport observer when only seek settings change', async () => {
+    const target = new FakeVideoElement();
+    let enter!: () => void;
+    const observe = vi.fn((_target, _margin, onEnter: () => void) => {
+      enter = onEnter;
+      return vi.fn();
+    });
+    const fetch = vi.fn<typeof globalThis.fetch>(() =>
+      Promise.resolve(new Response(new Uint8Array([1]))),
+    );
+    const { dependencies, revokeObjectURL } = createFullPreloadDependencies(fetch, observe);
+    const clips: readonly VideoClipConfig[] = [
+      { id: 'intro', preload: 'full', sources: [{ src: '/intro.mp4' }] },
+    ];
+    const loading = { mode: 'on-demand', trigger: 'target-near-viewport' };
+    const renderer = createNativeVideoRenderer(
+      compileBinding(target, clips, { loading }),
+      createHandle(target).handle,
+      vi.fn(),
+      dependencies,
+    );
+    renderer.setResolution(resolveAt('intro', 1));
+    renderer
+      .prepareConfig(compileBinding(target, clips, { loading, seek: { timeEpsilon: 0.02 } }))
+      .commit();
+    expect(observe).toHaveBeenCalledOnce();
+    expect(fetch).not.toHaveBeenCalled();
+    enter();
+    await setImmediate();
+    const source = target.getAttribute('src');
+    target.duration = 10;
+    target.emit('loadedmetadata');
+    target.emit('loadeddata');
+    target.emit('seeked');
+    renderer
+      .prepareConfig(compileBinding(target, clips, { loading, seek: { timeEpsilon: 0.03 } }))
+      .commit();
+    await renderer.whenReady();
+    expect(target.getAttribute('src')).toBe(source);
+    expect(target.loadCalls).toBe(1);
+    expect(fetch).toHaveBeenCalledOnce();
+    expect(revokeObjectURL).not.toHaveBeenCalled();
+    renderer.destroy();
+    expect(revokeObjectURL).toHaveBeenCalledOnce();
+  });
+
+  it('updates seek and video options without resetting the source, pending seek, or load waiters', async () => {
+    const target = new FakeVideoElement();
+    const clips = [{ id: 'intro', sources: [{ src: '/intro.mp4' }], poster: '/poster.jpg' }];
+    const original = compileBinding(target, clips);
+    const renderer = createNativeVideoRenderer(original, createHandle(target).handle, vi.fn());
+    renderer.setResolution(resolveAt('intro', 1));
+    const loaded = renderer.load();
+    const ready = renderer.whenReady();
+    const next = compileBinding(target, clips, {
+      seek: { timeEpsilon: 0.1 },
+      video: { muted: true },
+    });
+    const cancelled = renderer.prepareConfig(next);
+    cancelled.cancel();
+    cancelled.commit();
+    expect(target.muted).toBe(false);
+    const change = renderer.prepareConfig(next);
+    change.commit();
+    change.commit();
+    change.cancel();
+    expect(target.muted).toBe(true);
+    expect(target.poster).toBe('/poster.jpg');
+    expect(target.loadCalls).toBe(1);
+    target.duration = 10;
+    target.emit('loadedmetadata');
+    await Promise.all([loaded, ready]);
+    renderer.setResolution(resolveAt('intro', 2));
+    renderer.prepareConfig(original).commit();
+    expect(target.muted).toBe(false);
+    expect(target.loadCalls).toBe(1);
+    target.emit('seeked');
+    expect(target.seekAssignments).toEqual([1, 2]);
+    target.emit('seeked');
+    renderer.setResolution(resolveAt('intro', 2.01));
+    expect(target.seekAssignments).toEqual([1, 2, 2.01]);
+    renderer.destroy();
+  });
+
+  it('preserves a manually unloaded source across seek-only changes', () => {
+    const target = new FakeVideoElement();
+    const clips = [{ id: 'intro', sources: [{ src: '/intro.mp4' }] }];
+    const renderer = createNativeVideoRenderer(
+      compileBinding(target, clips),
+      createHandle(target, true).handle,
+      vi.fn(),
+    );
+    renderer.unload();
+    const calls = target.loadCalls;
+    renderer.prepareConfig(compileBinding(target, clips, { seek: { timeEpsilon: 0.02 } })).commit();
+    renderer.setResolution(resolveAt('intro', 2));
+    expect(target.loadCalls).toBe(calls);
+    expect(renderer.getState().loadState).toBe('unloaded');
+    renderer.destroy();
+  });
+
+  it('resumes an in-flight source without restarting its load', () => {
+    const target = new FakeVideoElement();
+    const renderer = createNativeVideoRenderer(
+      compileBinding(target, [{ id: 'intro', sources: [{ src: '/intro.mp4' }] }]),
+      createHandle(target).handle,
+      vi.fn(),
+    );
+    renderer.setResolution(resolveAt('intro', 1));
+    renderer.setActivity('suspended');
+    renderer.setResolution(resolveAt('intro', 2));
+    renderer.setActivity('active');
+    expect(target.loadCalls).toBe(1);
+    target.duration = 10;
+    target.emit('loadedmetadata');
+    expect(target.seekAssignments).toEqual([2]);
+    renderer.destroy();
+  });
+
   it('applies owned-target defaults and releases the target on destroy', () => {
     const target = new FakeVideoElement();
     const { handle, release } = createHandle(target, true);

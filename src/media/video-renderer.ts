@@ -59,6 +59,8 @@ interface PreparedFullAsset {
 
 interface FullAssetPreparation {
   readonly clipId: string;
+  readonly cancel: () => void;
+  cancelled: boolean;
   consumer: AssetConsumer | null;
   result: Promise<PreparedFullAsset>;
 }
@@ -438,11 +440,15 @@ class NativeVideoRenderer implements VideoRenderer {
       );
     }
 
+    const preserveSource =
+      JSON.stringify([this.#config.clips, this.#config.loading]) ===
+      JSON.stringify([config.clips, config.loading]);
     let committed = false;
     let enteredBeforeCommit = false;
     let candidateObserver: (() => void) | null = null;
 
     if (
+      !preserveSource &&
       this.#activity === 'active' &&
       config.loading.mode === 'on-demand' &&
       config.loading.trigger === 'target-near-viewport'
@@ -465,6 +471,23 @@ class NativeVideoRenderer implements VideoRenderer {
         }
 
         settled = true;
+        if (preserveSource) {
+          this.#config = config;
+          if (this.#snapshot !== null) {
+            for (const property of [
+              'muted',
+              'defaultMuted',
+              'playsInline',
+              'controls',
+              'loop',
+              'autoplay',
+            ] as const) {
+              this.#target[property] = this.#snapshot[property];
+            }
+          }
+          configureTarget(this.#target, config, this.#handle.owned);
+          return;
+        }
         this.#stopObserving?.();
         this.#stopObserving = null;
         this.#rejectWaiters(
@@ -673,7 +696,15 @@ class NativeVideoRenderer implements VideoRenderer {
     for (;;) {
       const generation = this.#readinessGeneration;
       const tasks = this.#readinessTasks();
-      await Promise.all(tasks);
+      try {
+        await Promise.all(tasks);
+      } catch (error) {
+        this.#assertNotDestroyed();
+        if (generation === this.#readinessGeneration) {
+          throw error;
+        }
+        continue;
+      }
 
       if (this.#destroyed) {
         throw new FrameByFrameError(
@@ -833,7 +864,7 @@ class NativeVideoRenderer implements VideoRenderer {
           (this.#loadState === 'metadata' || this.#loadState === 'ready')
         ) {
           this.#requestSeek(this.#desired);
-        } else {
+        } else if (this.#activeClipId !== this.#desired.clipId || this.#loadState !== 'loading') {
           this.#beginDesiredClip();
         }
       }
@@ -868,17 +899,31 @@ class NativeVideoRenderer implements VideoRenderer {
     }
 
     const candidates = this.#playableSources(clip);
+    let cancel!: () => void;
+    const cancellation = new Promise<never>((_resolve, reject): void => {
+      cancel = (): void => {
+        reject(
+          createError(
+            'MEDIA_LOAD_FAILED',
+            'Full preload was cancelled.',
+            this.#config.id,
+            clip.id,
+            null,
+          ),
+        );
+      };
+    });
     const preparation: FullAssetPreparation = {
       clipId: clip.id,
+      cancel,
+      cancelled: false,
       consumer: null,
       result: Promise.resolve(null as never),
     };
-    preparation.result = this.#loadFullAssetCandidates(
-      preparation,
-      clip,
-      candidates,
-      startIndex,
-    ).catch((cause: unknown): never => {
+    preparation.result = Promise.race([
+      this.#loadFullAssetCandidates(preparation, clip, candidates, startIndex),
+      cancellation,
+    ]).catch((cause: unknown): never => {
       const error =
         cause instanceof FrameByFrameError
           ? cause
@@ -932,6 +977,10 @@ class NativeVideoRenderer implements VideoRenderer {
           },
         );
         preparation.consumer = consumer;
+        // acquire() can synchronously publish progress to application listeners.
+        if (preparation.cancelled) {
+          consumer.release();
+        }
 
         try {
           const asset = await consumer.result;
@@ -943,6 +992,10 @@ class NativeVideoRenderer implements VideoRenderer {
         }
       } catch (cause) {
         lastCause = cause;
+      }
+      // Releasing this owner is cancellation, not a reason to fetch a fallback.
+      if (preparation.cancelled) {
+        throw lastCause;
       }
     }
 
@@ -964,7 +1017,9 @@ class NativeVideoRenderer implements VideoRenderer {
 
   #releaseFullAssets(): void {
     for (const preparation of this.#fullAssets.values()) {
+      preparation.cancelled = true;
       preparation.consumer?.release();
+      preparation.cancel();
     }
 
     this.#fullAssets.clear();
@@ -973,7 +1028,11 @@ class NativeVideoRenderer implements VideoRenderer {
 
   #discardFullAsset(clipId: string): void {
     const preparation = this.#fullAssets.get(clipId);
-    preparation?.consumer?.release();
+    if (preparation !== undefined) {
+      preparation.cancelled = true;
+      preparation.consumer?.release();
+      preparation.cancel();
+    }
     this.#fullAssets.delete(clipId);
     this.#loadProgress.delete(clipId);
   }
@@ -1126,6 +1185,9 @@ class NativeVideoRenderer implements VideoRenderer {
     }
 
     const generation = this.#prepareCandidate(clip, source);
+    if (!this.#isCurrentGeneration(generation)) {
+      return;
+    }
     const preparation = this.#ensureFullAsset(clip, startIndex);
     void preparation.result.then(
       (prepared): void => {
@@ -1190,6 +1252,9 @@ class NativeVideoRenderer implements VideoRenderer {
   }
 
   #loadTargetSource(targetSource: string, generation: number): void {
+    if (!this.#isCurrentGeneration(generation)) {
+      return;
+    }
     this.#attachSourceListeners(generation);
 
     try {

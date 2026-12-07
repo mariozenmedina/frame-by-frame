@@ -24,6 +24,9 @@ This directory is the public documentation map for `frame-by-frame`. Version `1.
 
 ## Guides
 
+- [Documentation site and playground](guides/documentation-site.md)
+- [Downloaded bytes and offline use](guides/offline.md)
+- [Demo media sources and credits](guides/demo-media.md)
 - [Media preparation](guides/media-preparation.md)
 - [Performance](guides/performance.md)
 - [Accessibility](guides/accessibility.md)
@@ -53,6 +56,7 @@ This directory is the public documentation map for `frame-by-frame`. Version `1.
 - [ADR 0011: Operator-only browser validation](decisions/0011-operator-browser-validation.md)
 - [ADR 0012: Version 1 release governance](decisions/0012-v1-release-governance.md)
 - [ADR 0013: Media lifecycle and scroll cost (proposed)](decisions/0013-media-lifecycle-and-scroll-cost.md)
+- [ADR 0014: Documentation site and offline media](decisions/0014-documentation-site-and-offline-media.md)
 
 ## Community
 

@@ -44,3 +44,6 @@ jobs:
 
       - name: Run quality gates
         run: pnpm check
+
+      - name: Validate documentation site
+        run: pnpm check:site

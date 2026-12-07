@@ -108,13 +108,19 @@ pnpm install
 pnpm check
 ```
 
+Run `pnpm dev` for the integrated documentation and interactive video playground. Use
+`pnpm check:site` to validate its static build and `pnpm preview:site` to serve it locally.
+See the [site guide](docs/guides/documentation-site.md), [offline guide](docs/guides/offline.md),
+and [demo media credits](docs/guides/demo-media.md).
+
 The required gate covers formatting, documentation links, linting, TypeScript, deterministic tests and coverage, builds, bundle budgets, package metadata, declarations, and built entry imports. The prepared [browser validation suite](docs/guides/browser-support.md) is run separately by an operator because codecs and media presentation vary by runtime.
 
 ## Contributing
 
 Focused bug reports, documentation improvements, design feedback, and implementation proposals are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening an issue or pull request. Significant API or architecture changes should begin with an issue so their trade-offs can be discussed publicly.
 
-The core remains framework agnostic. A maintained Vue example is planned after the first core release; other framework examples will be open to community pull requests once that example contract is established.
+The core remains framework agnostic. The integrated playground uses plain JavaScript; framework
+lifecycle patterns are documented in the recipes.
 
 Project communication, code, tests, and public documentation are in English. See the [Code of Conduct](CODE_OF_CONDUCT.md), [support policy](SUPPORT.md), [security policy](SECURITY.md), and [governance model](GOVERNANCE.md).
 

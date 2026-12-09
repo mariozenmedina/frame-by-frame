@@ -66,6 +66,17 @@ For the documentation site, use `pnpm dev` and also run `pnpm check:site` before
 site changes. This validates the static build and offline byte-range behavior in Node; it does
 not run a browser. See the [site guide](docs/guides/documentation-site.md).
 
+For dependency changes, also run `pnpm check:security`. It audits the complete locked dependency
+graph, including development tooling, against the registry's current advisory database. It requires
+network access and fails on any reported vulnerability, so it stays separate from the deterministic
+local gate. CI runs it for pull requests, pushes to `main`, and weekly to detect newly published
+advisories even when the lockfile has not changed. Dependency review continues to check PR changes.
+
+Keep `vitest` and `@vitest/coverage-v8` on the same exact version. Vite is also pinned explicitly
+because it supplies Vitest's development server; updating only Vitest can retain an older Vite peer
+resolution. Prefer compatible upstream updates and lockfile refreshes over ignored advisories or
+forced major-version overrides. The published core has no runtime dependencies.
+
 | Change                                      | Minimum focused validation before `pnpm check`          |
 | ------------------------------------------- | ------------------------------------------------------- |
 | Markdown or contribution templates          | `pnpm format:check` and `pnpm check:docs`               |

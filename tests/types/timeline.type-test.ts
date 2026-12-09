@@ -1,3 +1,5 @@
+import { expectTypeOf } from 'vitest';
+
 import { createTimeline, FrameByFrameError } from '../../src/index.js';
 
 import type {
@@ -22,13 +24,10 @@ export const verifyTimelineTypes = (): void => {
       },
     ],
   });
-  const unit: ScrollUnit = timeline.unit;
+  expectTypeOf(timeline.unit).toEqualTypeOf<ScrollUnit>();
   const resolution: TimelineResolution = timeline.resolve(0.5);
   const code: FrameByFrameErrorCode = 'INVALID_SEGMENT';
   const error = new FrameByFrameError(code, 'Invalid segment.');
-
-  void unit;
-  void code;
 
   // @ts-expect-error: Timeline resolution snapshots are readonly.
   resolution.targetTime = 4;

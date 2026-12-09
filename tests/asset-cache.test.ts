@@ -155,11 +155,9 @@ describe('full-preload asset cache', () => {
   });
 
   it('does not share entries with different request options', async () => {
-    const fetch = vi.fn((url: string, init: RequestInit) => {
-      void url;
-      void init;
-      return Promise.resolve(new Response(new Uint8Array([1])));
-    });
+    const fetch = vi.fn<(url: string, init: RequestInit) => Promise<Response>>(() =>
+      Promise.resolve(new Response(new Uint8Array([1]))),
+    );
     const cache = new AssetCache({
       fetch,
       createObjectURL: vi.fn(() => `blob:${String(fetch.mock.calls.length)}`),

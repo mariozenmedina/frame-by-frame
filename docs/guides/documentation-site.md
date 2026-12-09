@@ -35,11 +35,15 @@ minimal Playwright fixture; it is separate from the tutorial.
   The original stylesheet is retained in `site/brand.css`; documentation and playground styles
   extend it in `site/style.css`. Brand assets are local and included in offline saving.
 - Three document-scroll stories reuse the same four licensed clips. They initialize near the
-  viewport and suspend scroll updates when distant. Pixel timelines are measured per section;
+  viewport and suspend scroll updates when distant. They use native `preload: 'auto'` so the
+  decoder can start before an entire file is downloaded, without eagerly fetching all four clips.
+  The approaching story initializes immediately; its observer margin is one viewport height,
+  including on narrow phones. The first poster loads eagerly while media prepares.
+  Pixel timelines are measured per section;
   only a nearby story whose effective range changes is recreated after a layout resize.
 - Five interactive configurations: one clip, a two-clip sequence, reverse time, horizontal scroll,
   and easing. Renderer, preload, density, and frame snapping can be changed independently.
-- Native video by default in the playground, canvas at 1×, real 24 FPS snapping, lazy initialization
+- Native video with progressive loading by default in the playground, canvas at 1×, real 24 FPS snapping, lazy initialization
   near the examples, and no resize-driven recreation in the playground.
 - Keyboard-accessible scroll region and range input, reduced-motion first-frame behavior,
   loading/error status, lifecycle controls, copyable configuration, and diagnostic time readouts.

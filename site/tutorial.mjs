@@ -9,7 +9,7 @@ const stage = (
   clip,
   chapters,
 ) => `<section id="${id}" class="story ${classes}" data-story="${id}">
-  <div class="story__sticky"><img class="story__poster" src="media/${clip}.jpg" alt="" loading="lazy"><canvas class="story__canvas" aria-label="Silent film excerpt controlled by page scrolling"></canvas><div class="story__scrim"></div>
+  <div class="story__sticky"><img class="story__poster" src="media/${clip}.jpg" alt="" loading="${id === 'timeline' ? 'eager' : 'lazy'}"${id === 'timeline' ? ' fetchpriority="high"' : ''}><canvas class="story__canvas" aria-label="Silent film excerpt controlled by page scrolling"></canvas><div class="story__scrim"></div>
     <div class="canvas-hud"><span>${id}</span><span>24 fps · canvas 1×</span><span data-story-status>Scroll to explore</span></div>
     <div class="canvas-progress" aria-hidden="true"><span></span></div>
   </div><div class="story__content">${chapters}</div></section>`;

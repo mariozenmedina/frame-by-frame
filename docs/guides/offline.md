@@ -10,6 +10,11 @@ A frame appearing on screen does not mean the complete video is stored. Three di
 
 ## Keep a loaded demo working when the server stops
 
+The documentation stories and playground start with native `auto` loading to reduce the initial
+wait. This lets the decoder request bytes before the full file is downloaded. It does not promise
+that later seeks work after the server stops. Select **Full file** in the playground for complete
+in-memory ownership, or explicitly save the built site for offline use.
+
 Use `preload: 'full'` on the small clips that need complete in-memory ownership:
 
 ```ts

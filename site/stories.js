@@ -60,7 +60,8 @@ export function mountStories(root) {
                 canvas: { fit: 'cover', pixelRatio: 1 },
                 clips: definition.clips.map((id) => ({
                   id,
-                  preload: 'full',
+                  // Give the decoder the URL immediately instead of waiting for a full Blob.
+                  preload: 'auto',
                   sources: [{ src: new URL(`media/${id}.mp4`, root).href, type: 'video/mp4' }],
                 })),
                 segments: definition.clips.map((id, index) => ({
@@ -95,14 +96,17 @@ export function mountStories(root) {
           status.textContent = `${binding?.activeClipId ?? 'Loading'} · ${(binding?.presentedTime ?? 0).toFixed(2)}s`;
       };
       const schedule = () => {
+        if (generation !== record.generation || suspended) return;
         if (record.timer === undefined) record.timer = window.setTimeout(update, 100);
       };
       controller.on('update', schedule);
       controller.on('frame', schedule);
       controller.on('error', (error) => {
-        status.textContent = `Video unavailable · ${error.code}`;
+        if (generation === record.generation && !suspended)
+          status.textContent = `Video unavailable · ${error.code}`;
       });
       await controller.mount();
+      if (generation !== record.generation || suspended) return;
       if (!record.near) controller.disable();
       await controller.whenReady();
       if (generation === record.generation && !suspended) update();
@@ -121,6 +125,7 @@ export function mountStories(root) {
     }
     observer = new window.IntersectionObserver(
       (entries) => {
+        if (suspended) return;
         for (const entry of entries) {
           const record = records.find(({ element }) => element === entry.target);
           record.near = entry.isIntersecting;
@@ -128,9 +133,16 @@ export function mountStories(root) {
           else record.controller?.disable();
         }
       },
-      { rootMargin: '100% 0px' },
+      // IntersectionObserver percentage margins are relative to viewport width, even vertically.
+      { rootMargin: `${window.innerHeight}px 0px` },
     );
-    for (const record of records) observer.observe(record.element);
+    for (const record of records) {
+      const bounds = record.element.getBoundingClientRect();
+      record.near = bounds.bottom >= -window.innerHeight && bounds.top <= window.innerHeight * 2;
+      // Start the approaching story while the hero is visible, before observer delivery.
+      if (record.near) void start(record);
+      observer.observe(record.element);
+    }
   };
   window.addEventListener(
     'resize',

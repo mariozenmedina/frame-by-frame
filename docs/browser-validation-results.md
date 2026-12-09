@@ -15,6 +15,10 @@
 
 This record contains operator-observed evidence against a committed revision. Investigation runs with uncommitted harness changes are not release evidence.
 
+Tooling updates do not extend this historical evidence to a new revision or browser build.
+The current Playwright pin is recorded in `package.json`; operator validation with that version
+remains separate from the results below.
+
 The Windows revision is the browser-suite branch head; the macOS revision is its merge commit. The
 only tree difference between them is this result document, so the package source, browser suite,
 fixtures, and server under test are identical.

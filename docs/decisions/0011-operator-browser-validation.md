@@ -9,7 +9,7 @@ Node-based structural fakes prove deterministic mapping, scheduling, loading sta
 
 ## Decision
 
-The repository includes Playwright Test pinned to `1.61.1` and defines Chromium, Firefox, and WebKit projects. A dependency-free local server exposes only the built package and fixture directory, supports media byte ranges, and introduces no external network dependency during a run. Short WebM and MP4 files are generated specifically for this repository by a documented Docker command whose FFmpeg image is pinned by digest.
+The repository pins Playwright Test in `package.json` and defines Chromium, Firefox, and WebKit projects. A dependency-free local server exposes only the built package and fixture directory, supports media byte ranges, and introduces no external network dependency during a run. Short WebM and MP4 files are generated specifically for this repository by a documented Docker command whose FFmpeg image is pinned by digest.
 
 `pnpm test:browser` is the single complete operator command. It builds first and then executes portable scenarios across all projects with one worker. Browser binaries, results, traces, screenshots, and HTML reports remain operator-owned.
 

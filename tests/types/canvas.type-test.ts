@@ -1,3 +1,5 @@
+import { expectTypeOf } from 'vitest';
+
 import { createFrameByFrame as createCanvasFrameByFrame } from '../../src/canvas.js';
 import { createFrameByFrame as createVideoFrameByFrame } from '../../src/index.js';
 
@@ -53,8 +55,9 @@ export const verifyCanvasControllerTypes = (
     ],
   });
 
-  const target: HTMLVideoElement | HTMLCanvasElement | null = controller.getTarget('canvas');
-  void target;
+  expectTypeOf(controller.getTarget('canvas')).toEqualTypeOf<
+    HTMLVideoElement | HTMLCanvasElement | null
+  >();
 
   createVideoFrameByFrame({
     axes: {

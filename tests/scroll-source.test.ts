@@ -116,7 +116,7 @@ describe('resolveScrollSource', () => {
 
   it('rejects documents without usable metrics', () => {
     const document = new FakeDocument(new FakeFrameHost());
-    document.scrollingElement = {} as FakeScrollElement;
+    document.scrollingElement = {} as unknown as FakeScrollElement;
 
     expect(() => resolveScrollSource(document as unknown as Document)).toThrow(
       expect.objectContaining({ code: 'SOURCE_NOT_FOUND' }),

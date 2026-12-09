@@ -2,7 +2,7 @@
 
 This guide is for maintainers of `@frame-by-frame/core`. Contributors do not need npm credentials and cannot publish through a pull request. The accepted policy and rationale live in [ADR 0012](../decisions/0012-v1-release-governance.md).
 
-Version `1.0.0-rc.1` is prepared through a focused version pull request. The pull request must set the exact version and publication date, remove the private guard, pass publishable validation, and receive explicit authorization before merge. Tagging and publication remain separate post-merge gates.
+Every release is prepared through a focused version pull request. The pull request must set the exact version and publication date, ensure the package is publishable, pass publishable validation, and receive explicit authorization before merge. Tagging and publication remain separate post-merge gates.
 
 ## Version and channel policy
 
@@ -30,9 +30,11 @@ Before preparing a version pull request:
 - confirm the npm organization, maintainer 2FA, and protected `npm` GitHub environment are available.
 
 The WebKit/macOS fixture evidence requested in issue #25 is recorded with its exact platform and
-browser-build boundaries. Stable `1.0.0` still requires every remaining version 1 acceptance gate,
-including the manual application and asset supplement, release-candidate device feedback, and the
-stable publication checks.
+browser-build boundaries. For stable `1.0.0`, the maintainer explicitly accepted publication with
+the manual application/asset supplement and latest device validation still pending in
+[#48](https://github.com/mariozenmedina/frame-by-frame/issues/48). The acceptance matrix retains
+those pending results. This release-specific decision does not waive automated quality checks,
+signed tags, protected publication, staged-package review, or registry verification.
 
 ## Create the release tag
 

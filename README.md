@@ -6,7 +6,7 @@
 A framework-agnostic TypeScript engine for mapping scroll position to video time.
 
 > [!IMPORTANT]
-> `frame-by-frame` `1.0.0-rc.1` is a release candidate for integration feedback, not a stable production release. Compatibility evidence remains qualified by the tested browsers, operating systems, codecs, and media environments.
+> `frame-by-frame` `1.0.0` retains the v1 API introduced in the release candidate. Compatibility evidence remains qualified by the tested browsers, operating systems, codecs, and media environments. See the [release notes](docs/releases/v1.0.0.md) for the remaining manual validation.
 
 ## Why frame-by-frame?
 
@@ -24,12 +24,12 @@ Native scrolling is never intercepted. The engine coalesces scroll work with ani
 
 ## Quick start
 
-Install the release-candidate channel with one package manager:
+Install the stable package with one package manager:
 
 ```sh
-pnpm add @frame-by-frame/core@next
+pnpm add @frame-by-frame/core
 # or
-npm install @frame-by-frame/core@next
+npm install @frame-by-frame/core
 ```
 
 The root entry is the recommended video-only API:
@@ -96,7 +96,7 @@ Start with the [documentation map](docs/README.md), then choose the path that ma
 - [Troubleshooting](docs/troubleshooting.md) for common integration symptoms and stable error codes.
 - [Version 1 acceptance matrix](docs/v1-acceptance.md) for implemented, operator-pending, and release-pending evidence.
 - [Changelog](CHANGELOG.md) and the [release maintainer guide](docs/guides/releasing.md) for version history and the publication boundary.
-- [Release candidate notes](docs/releases/v1.0.0-rc.1.md) for installation, compatibility evidence, and known limitations in `1.0.0-rc.1`.
+- [Version 1.0.0 release notes](docs/releases/v1.0.0.md) for installation, compatibility evidence, and known limitations.
 - [Architecture decisions](docs/decisions/0001-package-foundation.md) for the public design rationale.
 
 ## Development

@@ -16,7 +16,10 @@ Status meanings:
 - **Release pending:** implementation and package validation exist, but completion depends on the
   release process.
 
-The project does not claim a stable v1 while any operator or release item remains pending.
+On 2026-12-09, the maintainer explicitly authorized stable `1.0.0` publication with the remaining
+operator validation pending, recorded in [#48](https://github.com/mariozenmedina/frame-by-frame/issues/48).
+The pending statuses below remain evidence gaps; publication does not convert them into passes.
+Package publication and independent consumer verification remain required release steps.
 
 | #   | Version 1 criterion                                           | Status          | Evidence                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | --- | ------------------------------------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -60,6 +63,7 @@ in both environments. Scrubbing fluidity within a clip and across clip boundarie
 in [#37](https://github.com/mariozenmedina/frame-by-frame/issues/37).
 
 The automated browser baseline is complete, but it does not imply branded Safari, current WebKit,
-Apple silicon, every production encoding, or every device. Stable `1.0.0` remains gated by the
-manual supplement, the fluidity investigation, and the remaining release process. Criterion 1
-becomes complete only after the stable package is published and independently installable.
+Apple silicon, every production encoding, or every device. The maintainer accepted the remaining
+manual supplement and fluidity investigation as follow-up work for `1.0.0`; they remain open and
+are documented in the [release notes](releases/v1.0.0.md). Criterion 1 becomes complete only after
+the stable package is published and independently installable.

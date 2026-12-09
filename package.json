@@ -67,7 +67,7 @@
     "build": "tsdown",
     "build:watch": "tsdown --watch",
     "build:site": "pnpm build && node scripts/site.mjs build",
-    "check:site": "node --test tests/site-offline.test.mjs tests/site-stories.test.mjs && pnpm build:site && node scripts/check-site.mjs",
+    "check:site": "node --test tests/site-offline.test.mjs tests/site-stories.test.mjs tests/site-markdown.test.mjs && pnpm build:site && node scripts/check-site.mjs",
     "check": "pnpm format:check && pnpm check:docs && pnpm check:release && pnpm lint && pnpm typecheck && pnpm test:coverage && pnpm build && pnpm check:bundle && pnpm test:package",
     "check:bundle": "node scripts/check-bundle-budget.mjs",
     "check:docs": "node scripts/check-doc-links.mjs",

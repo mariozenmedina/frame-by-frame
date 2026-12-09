@@ -15,6 +15,7 @@ import { Marked } from 'marked';
 import { build, createServer, preview } from 'vite';
 import { layout, escapeHtml } from '../site/layout.mjs';
 import { home } from '../site/home.mjs';
+import { headingSlug } from '../site/markdown.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const generated = resolve(root, '.cache/site-source');
@@ -45,13 +46,6 @@ const pages = documents.map((file) => {
     url: posix(relative(root, file)).replace(/\.md$/u, '.html'),
   };
 });
-const slug = (text) =>
-  text
-    .toLowerCase()
-    .replace(/<[^>]*>/gu, '')
-    .replace(/[^\p{L}\p{N}\s_-]/gu, '')
-    .trim()
-    .replace(/\s/gu, '-');
 const revision = execFileSync('git', ['rev-parse', '--short', 'HEAD'], {
   cwd: root,
   encoding: 'utf8',
@@ -91,7 +85,7 @@ const generate = () => {
       renderer: {
         heading(token) {
           const raw = token.text.replaceAll('`', '');
-          const id = slug(raw);
+          const id = headingSlug(raw);
           const count = seen.get(id) ?? 0;
           seen.set(id, count + 1);
           const unique = count ? `${id}-${count}` : id;

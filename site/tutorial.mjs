@@ -82,7 +82,7 @@ media: [95 / 24, 0]</code></pre><a class="button" href="docs/recipes/basic-axes.
 `;
 
 export const quickStart = `<section id="quick-start" class="quick-start section-grid"><div class="quick-start__intro"><img src="brand/mark.png" alt="" width="332" height="362"><p class="eyebrow">Start with the small version</p><h2>From zero to<br>scroll-synced.</h2><p>The controller is framework agnostic. Mount it when the DOM exists, keep the instance, and destroy it with your framework lifecycle.</p></div>
-<div class="quick-start__steps"><article><span>01</span><h3>Install</h3><pre><code>pnpm add @frame-by-frame/core@next</code></pre></article><article><span>02</span><h3>Configure</h3><pre><code>import { createFrameByFrame }
+<div class="quick-start__steps"><article><span>01</span><h3>Install</h3><pre><code>pnpm add @frame-by-frame/core</code></pre></article><article><span>02</span><h3>Configure</h3><pre><code>import { createFrameByFrame }
   from '@frame-by-frame/core/canvas'
 
 const controller = createFrameByFrame({

@@ -31,6 +31,17 @@ Before staged approval, a bad candidate is rejected. After publication, recovery
 
 ## Consequences
 
+### Version 1.0.0 publication decision — 2026-12-09
+
+The maintainer explicitly authorized stable publication of the integrated corrections instead of
+another candidate, accepting the latest mobile validation and manual application/asset supplement
+as pending follow-up work. [Issue #48](https://github.com/mariozenmedina/frame-by-frame/issues/48)
+records this release-specific decision. The acceptance matrix retains the evidence gaps, and
+issues #37 and #27 remain open. Signed tags, automated checks, protected staging, npm account
+approval and post-publication verification remain required.
+
+### Process consequences
+
 - Preparing automation cannot publish the current private placeholder package.
 - The first candidate has an auditable, temporary credential boundary; later releases do not retain an npm write token in GitHub.
 - Publishing requires separate Git tag, protected-environment, and npm 2FA decisions instead of occurring on every merge or tag push.

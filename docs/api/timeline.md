@@ -3,7 +3,7 @@
 `createTimeline()` builds a deterministic, DOM-independent mapping from scroll coordinates to media clip IDs and times. It is safe to create and resolve a timeline in SSR or other non-browser environments.
 
 > [!IMPORTANT]
-> This document describes the `1.0.0-rc.1` contract. The v1 surface is frozen for candidate feedback, but corrections found before stable `1.0.0` will be documented explicitly.
+> This document describes the `1.0.0` contract. User-visible corrections and compatibility changes are recorded in the [changelog](../../CHANGELOG.md).
 
 ## Example
 

@@ -40,14 +40,13 @@ No browser result is implied by linting, type checking, building, or collecting 
 
 ### Manual local server
 
-Run `pnpm dev` from the library root to build the current library and start the
-Vue tutorial in the sibling `../f2f-vue-example` checkout. That checkout must
-already have its dependencies installed (`pnpm --dir ../f2f-vue-example install`).
-Open the URL printed by Vite. The launcher loads the tutorial's Vite configuration
-and aliases the library imports to this checkout's `dist`, bypassing the example's
-previously installed package. It does not change the example's manifest or lockfile.
-For library edits, run `pnpm build:watch` in a second terminal and reload the page
-after a rebuild. The launcher never opens a browser automatically.
+Run `pnpm dev` from the library root to build the current library and serve the
+integrated tutorial and documentation. No sibling checkout is needed. Open the URL
+printed by Vite; use its network address to check a phone on the same LAN. The server
+binds to all network interfaces for that operator workflow. For library edits, run
+`pnpm build:watch` in a second terminal and reload after a rebuild. Restart `pnpm dev`
+after editing site templates or documentation. The launcher never opens a browser.
+See the [site guide](documentation-site.md) for static builds and offline validation.
 
 Run `pnpm dev:fixture` to build the library and serve the existing browser fixture at
 `http://127.0.0.1:4173`. This command does not open a browser or run Playwright.

@@ -7,6 +7,8 @@ export default defineConfig(
     ignores: [
       'coverage/**',
       'dist/**',
+      'dist-site/**',
+      '.cache/**',
       'node_modules/**',
       'playwright-report/**',
       'test-results/**',

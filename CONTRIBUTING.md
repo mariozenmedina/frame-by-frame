@@ -14,7 +14,7 @@ Thank you for considering a contribution. `frame-by-frame` is built as a focused
 
 Contributions should support deterministic scroll-to-video mapping, predictable lifecycle behavior, bounded browser work, strong TypeScript contracts, accessibility, and framework independence.
 
-The core must not gain a runtime dependency on Vue, React, or another frontend framework. Framework integrations will live under `examples/` after the first core release. Vue will be the first maintained example; other framework examples will be open to pull requests once the example contract is documented.
+The core must not gain a runtime dependency on Vue, React, or another frontend framework. The documentation site under `site/` uses the current library build with plain JavaScript. Framework lifecycle recipes remain in `docs/recipes/`.
 
 The project is not a general-purpose video player, encoder, streaming implementation, scroll hijacker, or guarantee of exact frame presentation for every codec and browser.
 
@@ -61,6 +61,10 @@ pnpm check
 ```
 
 `pnpm check` is the required local gate. Use focused commands while iterating:
+
+For the documentation site, use `pnpm dev` and also run `pnpm check:site` before submitting
+site changes. This validates the static build and offline byte-range behavior in Node; it does
+not run a browser. See the [site guide](docs/guides/documentation-site.md).
 
 For dependency changes, also run `pnpm check:security`. It audits the complete locked dependency
 graph, including development tooling, against the registry's current advisory database. It requires

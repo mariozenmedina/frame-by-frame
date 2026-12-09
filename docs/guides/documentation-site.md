@@ -30,10 +30,17 @@ minimal Playwright fixture; it is separate from the tutorial.
 
 ## What is included
 
+- The original tutorial's layered brand mark, dark/violet palette, floating navigation,
+  timeline illustration, full-screen canvas stories, glass cards, and quick-start composition.
+  The original stylesheet is retained in `site/brand.css`; documentation and playground styles
+  extend it in `site/style.css`. Brand assets are local and included in offline saving.
+- Three document-scroll stories reuse the same four licensed clips. They initialize near the
+  viewport and suspend scroll updates when distant. Pixel timelines are measured per section;
+  only a nearby story whose effective range changes is recreated after a layout resize.
 - Five interactive configurations: one clip, a two-clip sequence, reverse time, horizontal scroll,
   and easing. Renderer, preload, density, and frame snapping can be changed independently.
-- Native video by default, canvas at 1× when selected, real 24 FPS snapping, lazy initialization
-  near the playground, and no destroy/remount cycle on every resize.
+- Native video by default in the playground, canvas at 1×, real 24 FPS snapping, lazy initialization
+  near the examples, and no resize-driven recreation in the playground.
 - Keyboard-accessible scroll region and range input, reduced-motion first-frame behavior,
   loading/error status, lifecycle controls, copyable configuration, and diagnostic time readouts.
 - All repository API, recipe, guide, decision and release Markdown rendered as static HTML,

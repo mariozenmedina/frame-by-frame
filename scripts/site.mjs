@@ -77,11 +77,11 @@ const groups = [
 const generate = () => {
   mkdirSync(generated, { recursive: true });
   cpSync(resolve(root, 'site/public'), resolve(generated, 'public'), { recursive: true });
-  for (const name of ['app.js', 'style.css'])
+  for (const name of ['app.js', 'stories.js', 'brand.css', 'style.css'])
     cpSync(resolve(root, 'site', name), resolve(generated, name));
   writeFileSync(
     resolve(generated, 'index.html'),
-    layout({ title: 'Every scroll. Another frame.', home: true, body: home }),
+    layout({ title: 'Scroll. Sync. Story.', home: true, body: home }),
   );
   for (const page of pages) {
     const prefix = '../'.repeat(page.url.split('/').length - 1) || './';

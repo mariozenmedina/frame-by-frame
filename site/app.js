@@ -1,7 +1,9 @@
 /* global document, window, navigator, URL, fetch, performance, setTimeout, clearTimeout */
 import { createFrameByFrame } from '@frame-by-frame/core/canvas';
+import { mountStories } from './stories.js';
 
 const root = new URL(document.documentElement.dataset.root, window.location.href);
+mountStories(root);
 const $ = (selector) => document.querySelector(selector);
 const copy = async (button, value) => {
   const original = button.textContent;
@@ -212,7 +214,7 @@ if ($('#demo-controls')) {
     controller = current;
     current.on('update', scheduleReadout);
     current.on('frame', scheduleReadout);
-    current.on('error', ({ error: cause }) => {
+    current.on('error', (cause) => {
       if (generation === currentGeneration) error(cause);
     });
     current.on('loadprogress', ({ loadedBytes, ratio }) => {

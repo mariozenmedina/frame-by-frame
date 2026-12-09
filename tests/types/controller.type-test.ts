@@ -1,3 +1,5 @@
+import { expectTypeOf } from 'vitest';
+
 import { createFrameByFrame } from '../../src/index.js';
 
 import type {
@@ -66,33 +68,27 @@ export const verifyControllerTypes = (element: HTMLElement): void => {
   });
 
   controller.on('update', (event: FrameByFrameUpdateEvent) => {
-    const state: FrameByFrameState = event.state;
-    void state;
+    expectTypeOf(event.state).toEqualTypeOf<FrameByFrameState>();
   });
   controller.on('frame', ({ bindingId, presentedTime }) => {
-    const id: string = bindingId;
-    const time: number = presentedTime;
-    void id;
-    void time;
+    expectTypeOf(bindingId).toEqualTypeOf<string>();
+    expectTypeOf(presentedTime).toEqualTypeOf<number>();
   });
   controller.on('breakpointchange', (event: FrameByFrameBreakpointChangeEvent) => {
-    const previous: readonly string[] = event.previous;
-    const current: readonly string[] = event.current;
-    void previous;
-    void current;
+    expectTypeOf(event.previous).toEqualTypeOf<readonly string[]>();
+    expectTypeOf(event.current).toEqualTypeOf<readonly string[]>();
   });
 
   void controller.load('intro');
   void controller.whenReady();
   controller.unload('intro');
-  const target: HTMLVideoElement | null = controller.getTarget('intro');
-  void target;
+  expectTypeOf(controller.getTarget('intro')).toEqualTypeOf<HTMLVideoElement | null>();
 
   const state = controller.getState();
 
-  const ratio: number | null | undefined =
-    state.bindings['intro']?.loadProgress['intro-video']?.ratio;
-  void ratio;
+  expectTypeOf(state.bindings['intro']?.loadProgress['intro-video']?.ratio).toEqualTypeOf<
+    number | null | undefined
+  >();
 
   // @ts-expect-error: State snapshots are readonly.
   state.status = 'ready';

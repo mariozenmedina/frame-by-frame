@@ -2,7 +2,7 @@
 import { respondWithRange } from './offline-range.js';
 
 const prefix = `frame-by-frame-site:${self.registration.scope}:`;
-const version = 'de210d4c3e9c51d5';
+const version = '69f8e67b35046c78';
 const cacheName = `${prefix}${version}`;
 const completeMarker = new URL('__offline_complete__', self.registration.scope).href;
 let saving;

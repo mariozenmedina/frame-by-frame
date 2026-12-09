@@ -71,6 +71,8 @@
     "check:docs": "node scripts/check-doc-links.mjs",
     "check:release": "node scripts/check-release.mjs",
     "check:security": "pnpm audit --audit-level=low",
+    "dev": "pnpm build && node scripts/dev-example.mjs",
+    "dev:fixture": "pnpm build && node tests/browser/serve.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "generate:browser-media": "node scripts/generate-browser-media.mjs",

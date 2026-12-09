@@ -38,6 +38,35 @@ No browser result is implied by linting, type checking, building, or collecting 
 
 ## Operator runbook
 
+### Manual local server
+
+Run `pnpm dev` from the library root to build the current library and start the
+Vue tutorial in the sibling `../f2f-vue-example` checkout. That checkout must
+already have its dependencies installed (`pnpm --dir ../f2f-vue-example install`).
+Open the URL printed by Vite. The launcher loads the tutorial's Vite configuration
+and aliases the library imports to this checkout's `dist`, bypassing the example's
+previously installed package. It does not change the example's manifest or lockfile.
+For library edits, run `pnpm build:watch` in a second terminal and reload the page
+after a rebuild. The launcher never opens a browser automatically.
+
+Run `pnpm dev:fixture` to build the library and serve the existing browser fixture at
+`http://127.0.0.1:4173`. This command does not open a browser or run Playwright.
+The fixture is a test harness, not a production application; its small synthetic
+videos do not establish performance with production assets.
+
+Open the URL yourself and activate a scenario in the browser console:
+
+```js
+await window.frameByFrameFixture.setup('document');
+await window.frameByFrameFixture.ready();
+```
+
+Scroll the page to exercise the video. For source changes, run `pnpm build:watch`
+in a second terminal and reload the page, then activate the scenario again.
+Stop the server with Ctrl+C before running `pnpm test:browser`, which uses the same port.
+
+### Automated suite
+
 From a clean checkout of the commit being validated:
 
 ```sh

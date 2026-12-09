@@ -1,9 +1,92 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { SourceScheduler } from '../src/scroll/source-scheduler.js';
+import { SourceRegistry, SourceScheduler } from '../src/scroll/source-scheduler.js';
+import { createController } from '../src/core/controller.js';
+import { createNativeVideoRenderer } from '../src/media/video-renderer.js';
+import { FakeVideoElement } from './helpers/fake-video.js';
 import { createFakeScrollEnvironment } from './helpers/fake-scroll-source.js';
+import type { FrameByFrameUpdateEvent } from '../src/types.js';
 
 describe('deterministic performance invariants', () => {
+  it('avoids unused snapshots and preserves subscribed event state during multi-binding scroll', async () => {
+    const environment = createFakeScrollEnvironment();
+    const targets = Array.from({ length: 10 }, () => new FakeVideoElement());
+    let stateReads = 0;
+    const controller = createController(
+      {
+        axes: {
+          y: {
+            bindings: targets.map((target, index) => ({
+              id: `binding-${String(index)}`,
+              target: target.asVideo(),
+              clips: [{ id: 'clip', sources: [{ src: '/clip.mp4' }] }],
+              segments: [{ scroll: [0, 10] as const, media: [0, 10] as const }],
+            })),
+          },
+        },
+      },
+      {
+        resolveSource: () => environment.resolved,
+        sourceRegistry: new SourceRegistry(vi.fn()),
+        reportAsyncError: vi.fn(),
+        supportedRenderers: new Set(['video']),
+        createRenderer: (config, onEvent, activity) => {
+          const renderer = createNativeVideoRenderer(
+            config,
+            { target: config.target as HTMLVideoElement, owned: true, release: vi.fn() },
+            onEvent,
+            undefined,
+            activity,
+          );
+          const getState = renderer.getState.bind(renderer);
+          vi.spyOn(renderer, 'getState').mockImplementation(() => {
+            stateReads++;
+            return getState();
+          });
+          return renderer;
+        },
+      },
+    );
+    await controller.mount();
+    for (const target of targets) {
+      target.duration = 10;
+      target.emit('loadedmetadata');
+      target.emit('loadeddata');
+    }
+    stateReads = 0;
+    environment.element.scrollTop = 5;
+    environment.element.emitScroll();
+    environment.frameHost.flush();
+    expect(stateReads).toBe(0);
+    for (const target of targets) {
+      expect(target.seekAssignments).toEqual([5]);
+      target.emit('seeked');
+    }
+    expect(stateReads).toBe(0);
+    const updates = vi.fn<(event: FrameByFrameUpdateEvent) => void>();
+    const unsubscribe = controller.on('update', updates);
+    environment.element.scrollTop = 6;
+    environment.element.emitScroll();
+    environment.frameHost.flush();
+    expect(stateReads).toBe(10);
+    expect(updates).toHaveBeenCalledOnce();
+    expect(updates.mock.calls[0]?.[0].reason).toBe('scroll');
+    expect(updates.mock.calls[0]?.[0].state.bindings['binding-0']).toMatchObject({
+      appliedTime: 6,
+      seeking: true,
+    });
+    unsubscribe();
+    stateReads = 0;
+    for (const target of targets) target.emit('seeked');
+    environment.element.scrollTop = 7;
+    environment.element.emitScroll();
+    environment.frameHost.flush();
+    expect(stateReads).toBe(0);
+    expect(updates).toHaveBeenCalledOnce();
+    expect(controller.getState().bindings['binding-0']?.appliedTime).toBe(7);
+    controller.destroy();
+  });
+
   it('keeps scroll-burst work constant across event and subscriber counts', () => {
     const environment = createFakeScrollEnvironment();
     let metricReads = 0;

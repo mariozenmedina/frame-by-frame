@@ -34,6 +34,10 @@ export class EventEmitter<EventMap extends object> {
     };
   }
 
+  hasListeners(event: keyof EventMap): boolean {
+    return (this.#listeners.get(event)?.size ?? 0) > 0;
+  }
+
   emit<EventName extends keyof EventMap>(event: EventName, payload: EventMap[EventName]): void {
     const listeners = this.#listeners.get(event);
 

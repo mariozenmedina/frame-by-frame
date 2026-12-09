@@ -139,6 +139,11 @@ Responsive overrides cannot replace the controller source, binding IDs, axes, re
 
 Mounted renderers and claimed targets are reused. A media change supersedes obsolete readiness work; a pending `whenReady()` follows the latest committed configuration.
 
+When clips and loading policy are unchanged, seek tolerance and video-property overrides update
+in place. They preserve loaded assets, pending seeks, readiness callers, viewport activation,
+and an explicit unloaded state. Returning from document suspension also preserves a source
+whose load is still in flight.
+
 ## Reduced motion, resize, and visibility
 
 `reducedMotion` defaults to `first-frame` and follows `(prefers-reduced-motion: reduce)` after mount:
@@ -231,6 +236,10 @@ Axis state contains `enabled`, `offset`, `max`, and `progress`. Binding state co
 | `destroy`          | The final destroyed state snapshot.                                                                             |
 
 Listener failures do not stop other listeners or corrupt controller state. They are rethrown in a microtask so application bugs remain visible.
+
+Scroll and media event snapshots are constructed only for events with subscribers. Subscribing
+does not change the payload or synchronous delivery contract; `getState()` always reads current
+state even when no event listeners are attached.
 
 ## Errors
 

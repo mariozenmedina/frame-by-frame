@@ -1,3 +1,4 @@
+import { setImmediate } from 'node:timers/promises';
 import { describe, expect, it, vi } from 'vitest';
 
 import { createFrameByFrame } from '../src/canvas.js';
@@ -88,6 +89,44 @@ const setupRenderer = (options: Readonly<Record<string, unknown>> = {}) => {
 };
 
 describe('canvas renderer', () => {
+  it('rejects pending first-draw readiness and stops retries after a decoder error', async () => {
+    const { canvas, decoder, document, renderer } = setupRenderer();
+    decoder.readyState = 1;
+    renderer.setResolution(resolution(2));
+    const ready = renderer.whenReady();
+    const rejected = expect(ready).rejects.toMatchObject({ code: 'MEDIA_DECODE_FAILED' });
+    decoder.duration = 10;
+    decoder.emit('loadedmetadata');
+    decoder.readyState = 2;
+    decoder.emit('loadeddata');
+    await setImmediate();
+    expect(document.animationFrames.size).toBe(1);
+    decoder.error = { code: 3 };
+    decoder.emit('error');
+    await rejected;
+    renderer.resize();
+    document.flushAnimationFrames();
+    expect(document.animationFrames.size).toBe(0);
+    expect(canvas.context.drawCalls).toHaveLength(0);
+    await expect(renderer.whenReady()).rejects.toMatchObject({ code: 'MEDIA_DECODE_FAILED' });
+    renderer.destroy();
+  });
+
+  it('settles first-draw readiness when reduced motion disables the decoder', async () => {
+    const { decoder, document, renderer } = setupRenderer();
+    renderer.setResolution(resolution(2));
+    const ready = renderer.whenReady();
+    decoder.duration = 10;
+    decoder.emit('loadedmetadata');
+    decoder.emit('loadeddata');
+    await setImmediate();
+    renderer.setActivity('disabled');
+    await expect(ready).resolves.toBeUndefined();
+    expect(document.animationFrames.size).toBe(0);
+    expect(renderer.getState().loadState).toBe('unloaded');
+    renderer.destroy();
+  });
+
   it('validates canvas options and structural breakpoint overrides before mount', () => {
     const base = {
       id: 'canvas',

@@ -124,6 +124,7 @@ export class AssetCache {
       cache: entry.request.cache,
       mode: entry.request.cache === 'only-if-cached' ? 'same-origin' : 'cors',
     });
+    entry.abortController.signal.throwIfAborted();
 
     if (!response.ok) {
       throw new Error(`Full preload request failed with HTTP ${String(response.status)}.`);
@@ -132,6 +133,8 @@ export class AssetCache {
     const totalBytes = readTotalBytes(response);
     this.#publish(entry, 0, totalBytes);
     const blob = await this.#readBlob(entry, response, totalBytes);
+    // The final owner may release while the response or body is resolving.
+    entry.abortController.signal.throwIfAborted();
     const objectUrl = this.#dependencies.createObjectURL(blob);
     const asset = Object.freeze({ objectUrl, size: blob.size, type: blob.type });
     entry.asset = asset;
@@ -152,7 +155,9 @@ export class AssetCache {
 
     try {
       for (;;) {
+        entry.abortController.signal.throwIfAborted();
         const chunk = await reader.read();
+        entry.abortController.signal.throwIfAborted();
 
         if (chunk.done) {
           break;

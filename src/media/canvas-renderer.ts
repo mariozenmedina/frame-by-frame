@@ -334,6 +334,13 @@ class CanvasRenderer implements MediaRenderer {
 
     this.#video?.setActivity(activity);
 
+    if (activity === 'disabled') {
+      ++this.#drawGeneration;
+      this.#lastDrawSignature = null;
+      this.#presentedTime = null;
+      this.#resolveDrawWaiters();
+    }
+
     if (activity === 'active') {
       this.resize();
     }
@@ -549,6 +556,10 @@ class CanvasRenderer implements MediaRenderer {
   }
 
   #handleVideoEvent(event: VideoRendererEvent): void {
+    if (event.type === 'error') {
+      this.#cancelDrawRetries();
+      this.#rejectDrawWaiters(event.error);
+    }
     if (event.type === 'frame') {
       const drawn = this.#drawDecoderFrame(
         event.expectedDisplayTime,
@@ -607,6 +618,7 @@ class CanvasRenderer implements MediaRenderer {
     if (
       clipId === null ||
       clipId === undefined ||
+      state?.loadState === 'error' ||
       this.#decoder.readyState < HAVE_CURRENT_DATA ||
       (!allowPendingSeek && state?.seeking === true)
     ) {
@@ -735,12 +747,14 @@ class CanvasRenderer implements MediaRenderer {
   }
 
   #startDrawRetries(): void {
-    const activeClipId = this.#video?.getState().activeClipId;
+    const state = this.#video?.getState();
+    const activeClipId = state?.activeClipId;
 
     if (
       this.#destroyed ||
       this.#activity !== 'active' ||
       this.#canvasFailure !== null ||
+      state?.loadState === 'error' ||
       this.#requestFrame === null ||
       this.#cancelFrame === null ||
       activeClipId === null ||

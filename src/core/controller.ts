@@ -557,7 +557,10 @@ class Controller implements CanvasFrameByFrameController {
       return;
     }
 
-    binding.media = renderer.getState();
+    // Live media is read by getState(); avoid building discarded event snapshots.
+    if (!this.#events.hasListeners(event.type)) {
+      return;
+    }
 
     switch (event.type) {
       case 'loadstart':
@@ -899,7 +902,9 @@ class Controller implements CanvasFrameByFrameController {
   }
 
   #emitUpdate(reason: FrameByFrameUpdateReason): void {
-    this.#events.emit('update', { reason, state: this.getState() });
+    if (this.#events.hasListeners('update')) {
+      this.#events.emit('update', { reason, state: this.getState() });
+    }
   }
 
   #assertNotDestroyed(): void {

@@ -9,6 +9,54 @@ const request = {
 } as const;
 
 describe('full-preload asset cache', () => {
+  it('rechecks ownership after a non-streamed body finishes', async () => {
+    const response = new Response(null);
+    vi.spyOn(response, 'blob').mockResolvedValue(new Blob([new Uint8Array([1])]));
+    const createObjectURL = vi.fn(() => 'blob:orphan');
+    const cache = new AssetCache({
+      fetch: () => Promise.resolve(response),
+      createObjectURL,
+      revokeObjectURL: vi.fn(),
+    });
+    const consumer = cache.acquire(request, (progress) => {
+      if (progress.loadedBytes > 0) consumer.release();
+    });
+    await expect(consumer.result).rejects.toMatchObject({ name: 'AbortError' });
+    expect(createObjectURL).not.toHaveBeenCalled();
+  });
+
+  it('does not create an object URL when the last owner releases during response resolution', async () => {
+    let resolveResponse!: (response: Response) => void;
+    const createObjectURL = vi.fn(() => 'blob:orphan');
+    const cache = new AssetCache({
+      fetch: () =>
+        new Promise<Response>((resolve) => {
+          resolveResponse = resolve;
+        }),
+      createObjectURL,
+      revokeObjectURL: vi.fn(),
+    });
+    const consumer = cache.acquire(request, vi.fn());
+    resolveResponse(new Response(new Uint8Array([1])));
+    consumer.release();
+    await expect(consumer.result).rejects.toMatchObject({ name: 'AbortError' });
+    expect(createObjectURL).not.toHaveBeenCalled();
+  });
+
+  it('does not create an object URL after cancellation from body progress', async () => {
+    const createObjectURL = vi.fn(() => 'blob:orphan');
+    const cache = new AssetCache({
+      fetch: () => Promise.resolve(new Response(new Uint8Array([1, 2]))),
+      createObjectURL,
+      revokeObjectURL: vi.fn(),
+    });
+    const consumer = cache.acquire(request, (progress) => {
+      if (progress.loadedBytes > 0) consumer.release();
+    });
+    await expect(consumer.result).rejects.toMatchObject({ name: 'AbortError' });
+    expect(createObjectURL).not.toHaveBeenCalled();
+  });
+
   it('shares concurrent requests and revokes the object URL after the final release', async () => {
     const fetch = vi.fn(() =>
       Promise.resolve(

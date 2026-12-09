@@ -1,3 +1,5 @@
+import { expectTypeOf } from 'vitest';
+
 import { createFrameByFrame, createTimeline, FrameByFrameError } from '../../src/video.js';
 
 import type {
@@ -32,9 +34,9 @@ export const verifyExplicitVideoEntryTypes = (
   const code: FrameByFrameErrorCode = 'INVALID_MEDIA_CONFIG';
   const error = new FrameByFrameError(code, 'Invalid explicit video configuration.');
 
-  void controller;
-  void timeline;
-  void error;
+  expectTypeOf(controller).toEqualTypeOf<FrameByFrameController>();
+  expectTypeOf(timeline).toEqualTypeOf<Timeline>();
+  expectTypeOf(error).toEqualTypeOf<FrameByFrameError>();
 
   createFrameByFrame({
     axes: {

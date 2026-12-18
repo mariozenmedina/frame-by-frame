@@ -6,7 +6,7 @@ The project follows [Semantic Versioning](https://semver.org/). Release entries 
 
 ## [Unreleased]
 
-## [1.0.0] - 2026-12-09
+## [1.0.0] - 2026-12-17
 
 The first stable release retains the public API introduced in `1.0.0-rc.1` and includes the
 corrections below. See the [release notes](docs/releases/v1.0.0.md) for installation and the

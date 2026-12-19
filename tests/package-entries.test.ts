@@ -105,6 +105,37 @@ describe('package entry points', () => {
     videoController.destroy();
   });
 
+  it('removes only its own canvas decoder on destroy', async () => {
+    const document = new FakeMediaDocument();
+    const existing = new FakeVideoElement();
+    document.body.appendChild(existing.asVideo());
+    const target = new FakeCanvasElement(document);
+    const controller = canvas.createFrameByFrame({
+      source: createFakeScrollEnvironment().element as unknown as HTMLElement,
+      axes: {
+        y: {
+          bindings: [
+            {
+              id: 'canvas',
+              renderer: 'canvas',
+              target: target.asCanvas(),
+              clips: [{ id: 'clip', sources: [{ src: '/canvas.mp4' }] }],
+              segments: [{ scroll: [0, 1], media: [0, 1] }],
+            },
+          ],
+        },
+      },
+    });
+
+    expect(document.body.children).toEqual([existing]);
+    await controller.mount();
+    expect(document.body.children).toEqual([existing, document.created[0]]);
+    expect(controller.getTarget('canvas')).toBe(target);
+    controller.destroy();
+    controller.destroy();
+    expect(document.body.children).toEqual([existing]);
+  });
+
   it('shares decoder ownership across the canvas and explicit video entries', async () => {
     const scroll = createFakeScrollEnvironment();
     const mediaDocument = new FakeMediaDocument();

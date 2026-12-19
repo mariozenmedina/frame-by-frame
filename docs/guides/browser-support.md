@@ -46,15 +46,19 @@ No browser result is implied by linting, type checking, building, or collecting 
 
 1. Open [Ubuntu canvas diagnostics](https://github.com/mariozenmedina/frame-by-frame/actions/workflows/ubuntu-canvas.yml)
    in GitHub Actions, choose **Run workflow** and leave the branch set to `main`.
-2. Keep `compare` and `webkit-canvas` for issue #27. Two independent Ubuntu 24.04 jobs run
-   the original WebKit renderer test and a native video probe. `v1.0.0-diagnostics` builds
+2. Keep `verify-fix` and `webkit-canvas` for issue #27. Both jobs build the **selected source**
+   and run its renderer test and native probe. One job uses the dependency manifests from
    [d410e2d](https://github.com/mariozenmedina/frame-by-frame/commit/d410e2d14e10722dee5d0b63984972ab78294a5c)
-   with Playwright 1.62.1. `selected-ref` builds the selected commit with its locked dependencies.
-   Both use the native probe from the workflow commit. Select either revision to run it alone.
-   Choose `full` to include all tests and native probes in Chromium, Firefox and WebKit.
+   with Playwright 1.62.1. The other uses the selected commit's locked dependencies.
 3. Start the run. Compare each job's tested commit, browser builds and pixel counts in the
    run summary. Download each revision's artifact within seven days for the environment,
    installation log, test output, HTML report, native samples and any failure traces.
+
+Look for `Canvas renderer verified` in both logs. The test checks the visually hidden decoder,
+non-transparent pixels on initial draw and after resizing, and removal during destruction.
+Detached native controls may still report zero pixels. For a historical comparison, `compare`
+runs the original 1.0.0 reproduction alongside the selected commit. Use `v1.0.0-diagnostics`
+or `selected-ref` to run one revision, or `full` for all three browser projects.
 
 The probe draws the MP4 and WebM fixtures directly into fresh canvases. Each paused video
 is tested outside the DOM and attached to the page. Samples are taken at `loadeddata`,

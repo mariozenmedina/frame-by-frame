@@ -26,7 +26,11 @@ Breakpoint overrides may change presentation fields but cannot change canvas, de
 - Applications pay for canvas code only after importing the dedicated subpath.
 - One canvas-enabled controller can coordinate native-video and canvas bindings.
 - Canvas adds bitmap memory and a decoded-frame copy, especially at high device pixel ratios.
-- The detached decoder avoids exposed markup but makes native composition callbacks optional rather than authoritative.
+- **2026-12-19 amendment (issue #27)**. The default decoder now mounts in the canvas document
+  with a transparent, fixed box and no interaction. This supersedes the original detached
+  placement above. [Ubuntu WebKit measurements](../browser-validation-results.md#hosted-ubuntu-24045--native-video-attachment)
+  showed silent transparent draws with detached videos. The trade-off is an extra video node
+  visible to document selectors until teardown. Applications retain control of supplied decoders.
 - Presentation-only breakpoint changes do not reload the decoder or reacquire targets.
 - Custom composition and GPU renderers remain possible future additions without entering the v1 contract.
 

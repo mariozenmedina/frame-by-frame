@@ -6,11 +6,12 @@ on:
   workflow_dispatch:
     inputs:
       revision:
-        description: Compare both revisions or run just one
+        description: Verify the selected code on both toolchains, compare revisions or run one
         type: choice
         required: true
-        default: compare
+        default: verify-fix
         options:
+          - verify-fix
           - compare
           - v1.0.0-diagnostics
           - selected-ref
@@ -32,7 +33,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        revision: ${{ fromJSON(inputs.revision == 'compare' && '["v1.0.0-diagnostics","selected-ref"]' || format('["{0}"]', inputs.revision)) }}
+        revision: >-
+          ${{ fromJSON(
+            inputs.revision == 'verify-fix' && '["selected-ref-pw-1.62.1","selected-ref"]' ||
+            inputs.revision == 'compare' && '["v1.0.0-diagnostics","selected-ref"]' ||
+            format('["{0}"]', inputs.revision)
+          ) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     defaults:
@@ -47,6 +53,23 @@ jobs:
           # v1.0.0 plus the same failure probe used for the Fedora attempt in issue 27.
           ref: ${{ matrix.revision == 'v1.0.0-diagnostics' && 'd410e2d14e10722dee5d0b63984972ab78294a5c' || github.sha }}
           persist-credentials: false
+
+      # Keep the selected source, fixtures and assertions identical for both verification jobs.
+      - name: Fetch the original locked toolchain
+        if: matrix.revision == 'selected-ref-pw-1.62.1'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: d410e2d14e10722dee5d0b63984972ab78294a5c
+          path: .cache/toolchain
+          sparse-checkout: |
+            /package.json
+            /pnpm-lock.yaml
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Use the Playwright 1.62.1 dependency set
+        if: matrix.revision == 'selected-ref-pw-1.62.1'
+        run: cp .cache/toolchain/{package.json,pnpm-lock.yaml} .
 
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -76,6 +99,7 @@ jobs:
         run: |
           {
             echo "Tested commit $(git rev-parse HEAD)"
+            echo "Dependency commit ${{ matrix.revision == 'selected-ref' && github.sha || 'd410e2d14e10722dee5d0b63984972ab78294a5c' }}"
             echo "Native probe commit $GITHUB_SHA"
             echo "Suite $SUITE"
             cat /etc/os-release

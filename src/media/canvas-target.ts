@@ -222,6 +222,25 @@ export const resolveCanvasDecoder = (
   }
 
   const releaseOwnership = registry.acquire(target, owner, config.id);
+  if (!supplied) {
+    // WebKit on Linux can silently draw transparent pixels from detached videos.
+    // Keep a real box in the canvas document without affecting layout or input.
+    try {
+      target.setAttribute('data-fbf-decoder', '');
+      target.setAttribute('aria-hidden', 'true');
+      target.setAttribute('inert', '');
+      target.style.cssText =
+        'position:fixed!important;top:0;left:0;width:1px!important;height:1px!important;' +
+        'display:block!important;opacity:0!important;pointer-events:none!important';
+      const document = canvas.ownerDocument;
+      // The HTML parser may not have created the body yet.
+      const body = document.body as HTMLElement | null;
+      (body ?? document.documentElement).appendChild(target);
+    } catch (error) {
+      releaseOwnership();
+      throw error;
+    }
+  }
   let active = true;
 
   return {

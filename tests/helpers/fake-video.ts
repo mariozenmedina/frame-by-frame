@@ -1,6 +1,7 @@
 type Listener = EventListenerOrEventListenerObject;
 
 export class FakeVideoElement {
+  readonly style = { cssText: '' };
   readonly nodeType = 1;
   readonly localName = 'video';
   readonly attributes = new Map<string, string>();
@@ -179,6 +180,7 @@ export class FakeCanvasElement {
 }
 
 export class FakeMediaDocument {
+  readonly body = new FakeMediaContainer(this);
   readonly nodeType = 9;
   readonly selections = new Map<string, unknown>();
   readonly created: FakeVideoElement[] = [];

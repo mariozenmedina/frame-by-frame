@@ -211,7 +211,7 @@ export interface CanvasRendererConfig {
   readonly pixelRatio?: number | 'device';
   /** Canvas 2D interpolation setting; defaults to true. */
   readonly imageSmoothingEnabled?: boolean;
-  /** Existing video used as the decoder instead of an internal detached element. */
+  /** Existing video used in place of the internal visually hidden decoder. */
   readonly decoderTarget?: ElementReference<HTMLVideoElement>;
 }
 

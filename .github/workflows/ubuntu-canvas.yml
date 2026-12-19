@@ -1,0 +1,96 @@
+name: Ubuntu canvas diagnostics
+
+run-name: Ubuntu canvas · ${{ inputs.revision }} · ${{ inputs.suite }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Test the issue 27 reproduction or the selected Git ref
+        type: choice
+        required: true
+        default: v1.0.0-diagnostics
+        options:
+          - v1.0.0-diagnostics
+          - selected-ref
+      suite:
+        description: Run the WebKit canvas case or all three browser projects
+        type: choice
+        required: true
+        default: webkit-canvas
+        options:
+          - webkit-canvas
+          - full
+
+permissions:
+  contents: read
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    env:
+      SUITE: ${{ inputs.suite }}
+    steps:
+      - name: Check out the test revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # v1.0.0 plus the same failure probe used for the Fedora attempt in issue 27.
+          ref: ${{ inputs.revision == 'v1.0.0-diagnostics' && 'd410e2d14e10722dee5d0b63984972ab78294a5c' || github.sha }}
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.11.0
+          package-manager-cache: false
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+
+      - name: Record the tested commit and environment
+        run: |
+          {
+            echo "Tested commit $(git rev-parse HEAD)"
+            echo "Suite $SUITE"
+            cat /etc/os-release
+            uname -rm
+            echo "Node $(node --version)"
+            echo "pnpm $(pnpm --version)"
+            echo "Playwright $(pnpm exec playwright --version)"
+          } | tee environment.log
+          sed 's/^/    /' environment.log >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Install the matching Playwright browsers and Ubuntu dependencies
+        run: |
+          case "$SUITE" in
+            webkit-canvas) browsers=(webkit) ;;
+            full) browsers=(chromium firefox webkit) ;;
+            *) exit 2 ;;
+          esac
+          pnpm exec playwright install --with-deps "${browsers[@]}" 2>&1 | tee install.log
+          pnpm exec playwright install --list | tee -a environment.log
+
+      - name: Run browser tests and capture canvas diagnostics
+        run: |
+          args=(--config playwright.config.ts)
+          if [[ "$SUITE" == webkit-canvas ]]; then
+            args+=(--project=webkit --grep 'draws and resizes the opt-in canvas renderer')
+          fi
+          pnpm exec playwright test "${args[@]}" 2>&1 | tee playwright.log
+
+      - name: Save logs, HTML report and failure traces
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ubuntu-${{ inputs.suite }}-${{ github.run_attempt }}
+          retention-days: 7
+          path: |
+            environment.log
+            install.log
+            playwright.log
+            playwright-report/
+            test-results/

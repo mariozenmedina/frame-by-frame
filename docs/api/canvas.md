@@ -62,7 +62,7 @@ A canvas binding requires `renderer: 'canvas'` and exactly one visible-target mo
 
 `controller.getTarget(id)` returns the visible canvas. A created canvas is removed during destruction; a supplied canvas is never removed and its CSS is not rewritten.
 
-On the current development branch the package mounts an internal video in the canvas owner's
+Since 1.0.1 the package mounts an internal video in the canvas owner's
 document and removes it on destruction. The video is fixed, transparent, inert and hidden from
 assistive technology. It keeps a small layout box because [Ubuntu WebKit measurements](../browser-validation-results.md#hosted-ubuntu-24045--native-video-attachment)
 showed transparent frames from detached videos. Version 1.0.0 creates a detached decoder.

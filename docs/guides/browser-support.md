@@ -35,8 +35,9 @@ it validates the pinned environment rather than branded Safari, current WebKit, 
 every macOS version. See the [exact validation record](../browser-validation-results.md).
 
 On the 1.0.0 revision, [two virtualized Linux environments](../browser-validation-results.md#supplementary-linux-runs)
-passed Chromium and Firefox but failed the initial WebKit canvas pixel check. See
-[#27](https://github.com/mariozenmedina/frame-by-frame/issues/27) for the investigation.
+passed Chromium and Firefox but failed the initial WebKit canvas pixel check. Version 1.0.1
+keeps its internal decoder connected to the document. The [full hosted Ubuntu runs](../browser-validation-results.md#hosted-ubuntu-24045--canvas-fix-verified)
+passed on both Playwright toolchains. See [#27](https://github.com/mariozenmedina/frame-by-frame/issues/27) for the investigation.
 
 No browser result is implied by linting, type checking, building, or collecting these files.
 

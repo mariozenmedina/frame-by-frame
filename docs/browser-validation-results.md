@@ -1,6 +1,6 @@
 # Browser validation results
 
-- Status: **Windows/macOS baseline complete; Linux WebKit canvas failure open; manual supplement pending**
+- **Windows and macOS baseline complete. Canvas fix verified on hosted Ubuntu. Manual supplement pending.**
 
 ## Windows and macOS baseline
 
@@ -141,7 +141,26 @@ The entire renderer bitmap remained transparent even after `refresh()`.
 Counts are non-transparent pixels per native draw at 160 × 90. Each combination produced
 the same count at load, at 0.5 seconds, on return to zero and 250 ms after each event.
 All 48 samples reported ready state 4. The [issue #27 comparison](https://github.com/mariozenmedina/frame-by-frame/issues/27#issuecomment-7859598652)
-used visible attached controls. Verification of the visually hidden decoder remains pending.
+used visible attached controls.
+
+### Hosted Ubuntu 24.04.5 — canvas fix verified
+
+On 2026-12-19, Mário Veronesi Medina ran the [focused WebKit verification](https://github.com/mariozenmedina/frame-by-frame/actions/runs/50434821373)
+and [full suite](https://github.com/mariozenmedina/frame-by-frame/actions/runs/50435505940)
+at `517cd05486d29e527c654c131597751535e90687`, the runtime included in 1.0.1.
+The full jobs used Ubuntu 24.04.5 LTS x86_64, kernel `7.0.0-1020-azure`, Node 24.11.0
+and pnpm 11.5.3. Each browser ran the 14 scenarios and the native canvas diagnostic.
+
+| Playwright                                                                                           | Chromium             | Firefox      | WebKit      | Total      |
+| ---------------------------------------------------------------------------------------------------- | -------------------- | ------------ | ----------- | ---------- |
+| [1.62.1](https://github.com/mariozenmedina/frame-by-frame/actions/runs/50435505940/job/155619034222) | 151.0.7922.34 (1234) | 153.0 (1538) | 26.5 (2336) | Pass 45/45 |
+| [1.66.0](https://github.com/mariozenmedina/frame-by-frame/actions/runs/50435505940/job/155619033957) | 160.0.8195.19 (1259) | 162.0 (1586) | 27.2 (2405) | Pass 45/45 |
+
+All six combinations passed 15/15 with zero skips and retries. Each counted 400/400
+non-transparent pixels in the sampled corner at 198 × 118 and after resize to 238 × 118.
+Destroying the controller removed its decoder. Only WebKit still produced transparent
+native draws with detached videos. [Issue #27 closed](https://github.com/mariozenmedina/frame-by-frame/issues/27#issuecomment-7859851781)
+with the hosted Ubuntu evidence. Native Fedora remains unverified.
 
 ## Manual supplement
 

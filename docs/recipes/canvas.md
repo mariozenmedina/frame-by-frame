@@ -42,7 +42,7 @@ await controller.mount();
 await controller.whenReady();
 ```
 
-The current development branch mounts a visually hidden decoder in the canvas document and
+Version 1.0.1 mounts a visually hidden decoder in the canvas document and
 removes it on destruction. With version 1.0.0, which creates a detached decoder, you can use
 [`canvas.decoderTarget`](../api/canvas.md) to supply a video already mounted on the page.
 The application owns the visible canvas CSS size. The renderer maintains its bitmap size and

@@ -111,6 +111,21 @@ Playwright selected its Ubuntu 24.04 x64 fallback. WebKit could not launch becau
 The canvas assertion and diagnostic probes never ran. Native Linux canvas behavior remains
 unverified. Chromium and Firefox were outside the scope of this run.
 
+### Hosted Ubuntu 24.04.5 — WebKit first frame failed
+
+On 2026-12-19, the maintainer dispatched [run 50431571970](https://github.com/mariozenmedina/frame-by-frame/actions/runs/50431571970)
+on GitHub Actions (x86_64, kernel `7.0.0-1018-aws`, Node 24.11.0, pnpm 11.5.3).
+The job tested `d410e2d14e10722dee5d0b63984972ab78294a5c` with Playwright 1.62.1 and
+WebKit build 2336. The single case, `draws and resizes the opt-in canvas renderer`,
+failed the initial 10-second pixel check before resize (0/1 passed).
+
+The [issue #27 measurements](https://github.com/mariozenmedina/frame-by-frame/issues/27#issuecomment-7859374201)
+showed zero non-transparent pixels across the entire 198 × 118 canvas before and after
+`refresh()`, despite two frame events in total. A separate detached video reached
+`loadeddata` at ready state 4. Drawing the same MP4 directly at 160 × 90 also produced
+zero non-transparent pixels. This isolated sample at load leaves timing, attachment
+and codec differences unresolved. Other engines and the selected branch were untested.
+
 ## Manual supplement
 
 | Check                                                   | Result  | Notes |

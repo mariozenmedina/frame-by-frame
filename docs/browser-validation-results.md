@@ -126,6 +126,23 @@ showed zero non-transparent pixels across the entire 198 × 118 canvas before an
 zero non-transparent pixels. This isolated sample at load leaves timing, attachment
 and codec differences unresolved. Other engines and the selected branch were untested.
 
+### Hosted Ubuntu 24.04.5 — native video attachment
+
+On 2026-12-19 the maintainer dispatched [run 50433334100](https://github.com/mariozenmedina/frame-by-frame/actions/runs/50433334100)
+on Ubuntu 24.04.5 LTS x86_64 with Node 24.11.0 and pnpm 11.5.3. Each job recorded 24
+native samples and failed the original renderer's 10-second first-frame check before resize.
+The entire renderer bitmap remained transparent even after `refresh()`.
+
+| Revision | Playwright | WebKit      | Detached MP4 / WebM | Attached MP4 / WebM |
+| -------- | ---------- | ----------- | ------------------- | ------------------- |
+| d410e2d  | 1.62.1     | 26.5 (2336) | 0 / 0               | 14,400 / 14,400     |
+| 6610cdc  | 1.66.0     | 27.2 (2405) | 0 / 0               | 14,400 / 14,400     |
+
+Counts are non-transparent pixels per native draw at 160 × 90. Each combination produced
+the same count at load, at 0.5 seconds, on return to zero and 250 ms after each event.
+All 48 samples reported ready state 4. The [issue #27 comparison](https://github.com/mariozenmedina/frame-by-frame/issues/27#issuecomment-7859598652)
+used visible attached controls. Verification of the visually hidden decoder remains pending.
+
 ## Manual supplement
 
 | Check                                                   | Result  | Notes |

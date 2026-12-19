@@ -55,6 +55,9 @@ describe('canvas targets', () => {
     const document = new FakeMediaDocument();
     const canvas = new FakeCanvasElement(document);
     const decoder = new FakeVideoElement();
+    const host = new FakeMediaContainer(document);
+    host.appendChild(decoder.asVideo());
+    decoder.style.cssText = 'width: 100%';
     const config = compileBinding(canvas.asCanvas(), decoder.asVideo());
     const canvasRegistry = new CanvasTargetRegistry();
     const videoRegistry = new VideoTargetRegistry();
@@ -69,10 +72,14 @@ describe('canvas targets', () => {
 
     decoderHandle.release();
     canvasHandle.release();
+    expect(host.children).toEqual([decoder]);
+    expect(decoder.attributes.size).toBe(0);
+    expect(decoder.style.cssText).toBe('width: 100%');
+    expect(document.body.children).toEqual([]);
     expect(() => resolveCanvasTarget(config, canvasRegistry)).not.toThrow();
   });
 
-  it('creates an owned canvas and a detached owned decoder', () => {
+  it('mounts only the owned decoder in the canvas document and releases it once', () => {
     const document = new FakeMediaDocument();
     const container = new FakeMediaContainer(document);
     const config = firstBinding(
@@ -105,12 +112,36 @@ describe('canvas targets', () => {
     expect(canvasHandle.owned).toBe(true);
     expect(container.children).toEqual([canvasHandle.target]);
     expect(decoderHandle.owned).toBe(true);
-    expect(decoderHandle.target.parentNode).toBeNull();
+    expect(document.body.children).toEqual([decoderHandle.target]);
+    expect(decoderHandle.target.getAttribute('aria-hidden')).toBe('true');
+    expect(decoderHandle.target.getAttribute('inert')).toBe('');
+    expect(decoderHandle.target.style.cssText).toContain('position:fixed');
+    expect(decoderHandle.target.style.cssText).toContain('opacity:0');
     expect(document.created).toContain(decoderHandle.target);
 
     decoderHandle.release();
+    decoderHandle.release();
+    expect(document.body.children).toEqual([]);
+    expect(decoderHandle.target.parentNode).toBeNull();
     canvasHandle.release();
     expect(container.children).toEqual([]);
+  });
+
+  it('releases the decoder claim if the document refuses insertion', () => {
+    const document = new FakeMediaDocument();
+    const canvas = new FakeCanvasElement(document).asCanvas();
+    const registry = new VideoTargetRegistry();
+    document.body.appendChild = () => {
+      throw new Error('Insertion failed');
+    };
+    expect(() => resolveCanvasDecoder(compileBinding(canvas), canvas, registry)).toThrow(
+      'Insertion failed',
+    );
+    const decoder = document.created[0]?.asVideo();
+    if (!decoder) throw new Error('Expected the attempted decoder');
+    const supplied = resolveCanvasDecoder(compileBinding(canvas, decoder), canvas, registry);
+    expect(supplied.target.parentNode).toBeNull();
+    supplied.release();
   });
 
   it('resolves selector references only when targets are mounted', () => {

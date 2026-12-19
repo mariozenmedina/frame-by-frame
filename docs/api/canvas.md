@@ -62,7 +62,13 @@ A canvas binding requires `renderer: 'canvas'` and exactly one visible-target mo
 
 `controller.getTarget(id)` returns the visible canvas. A created canvas is removed during destruction; a supplied canvas is never removed and its CSS is not rewritten.
 
-The package creates an owned, detached video decoder by default. Applications that already manage a decoder may provide it explicitly:
+On the current development branch the package mounts an internal video in the canvas owner's
+document and removes it on destruction. The video is fixed, transparent, inert and hidden from
+assistive technology. It keeps a small layout box because [Ubuntu WebKit measurements](../browser-validation-results.md#hosted-ubuntu-24045--native-video-attachment)
+showed transparent frames from detached videos. Version 1.0.0 creates a detached decoder.
+
+Applications that already manage a decoder may provide it explicitly. The library leaves its
+placement and styling to the application. Keep it connected to the document on affected systems.
 
 ```ts
 canvas: {
@@ -114,8 +120,8 @@ preload owns complete encoded bytes, not a cache of decoded frames. It may hold 
 object URL, canvas buffers, and decoder buffers at the same time, so it can make startup or memory
 pressure worse on mobile hardware.
 
-The public `frame` event is emitted only after the decoded frame is committed to the visible canvas.
-A seek or loaded-data event provides a deterministic fallback for detached decoders;
+The public `frame` event reports a completed drawing call. The library does not read pixels
+to check the result. A seek or loaded-data event provides a fallback for decoder timing.
 `requestVideoFrameCallback()` improves timing when the browser exposes it but is never the only
 canvas draw signal. While a requested frame is pending, the renderer may use a small bounded set of
 coalesced `requestAnimationFrame()` retries. It cancels them on success or lifecycle changes and

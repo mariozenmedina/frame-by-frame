@@ -1,3 +1,5 @@
+import { appendFile } from 'node:fs/promises';
+
 import { expect, test } from '@playwright/test';
 
 import {
@@ -139,6 +141,14 @@ test('draws and resizes the opt-in canvas renderer', async ({ browserName, page 
   const ready = await page.evaluate(() => window.frameByFrameFixture.ready());
   expect(ready.bindings['canvas']?.renderer).toBe('canvas');
 
+  const decoder = page.locator('video[data-fbf-decoder]');
+  await expect(decoder).toHaveCount(1);
+  await expect(decoder).toHaveAttribute('aria-hidden', 'true');
+  await expect(decoder).toHaveAttribute('inert', '');
+  await expect(decoder).toHaveCSS('position', 'fixed');
+  await expect(decoder).toHaveCSS('opacity', '0');
+  await expect(decoder).toHaveCSS('pointer-events', 'none');
+
   try {
     await expect
       .poll(
@@ -167,12 +177,29 @@ test('draws and resizes the opt-in canvas renderer', async ({ browserName, page 
       return {
         grew: resized.clientWidth > initial.clientWidth,
         matchesClientWidth: resized.width === resized.clientWidth,
+        painted: resized.nonTransparentPixels > 0,
       };
     })
-    .toEqual({ grew: true, matchesClientWidth: true });
+    .toEqual({ grew: true, matchesClientWidth: true, painted: true });
 
+  const resized = await page.evaluate(() => window.frameByFrameFixture.canvas());
   await page.evaluate(() => window.frameByFrameFixture.destroy());
+  await expect(decoder).toHaveCount(0);
   await expectNoFixtureErrors(page);
+  console.log(
+    'Canvas renderer verified',
+    JSON.stringify({ initial, resized, decoderRemoved: true }),
+  );
+  const summary = process.env['GITHUB_STEP_SUMMARY'];
+  if (summary && process.env['NATIVE_CANVAS_PROBE'] === '1') {
+    await appendFile(
+      summary,
+      `\n### Canvas renderer · ${browserName} · passed\n\n` +
+        `The 20 × 20 sample contained ${String(initial.nonTransparentPixels)} non-transparent pixels ` +
+        `at first draw and ${String(resized.nonTransparentPixels)} after resize. ` +
+        'The hidden decoder was removed on destroy.\n',
+    );
+  }
 });
 
 test('disables, reloads, destroys, and detaches the custom scroll source', async ({ page }) => {

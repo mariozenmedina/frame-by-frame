@@ -15,7 +15,9 @@ The repository pins Playwright Test in `package.json` and defines Chromium, Fire
 
 Media presentation is platform-qualified following Playwright's own boundary: WebKit on Windows skips only five cases that require native seeking/presentation, video-to-canvas pixels, or object-URL playback. Those cases remain enabled on macOS, which Playwright recommends for video playback closest to Safari. The other nine WebKit cases continue to run on Windows. A Windows result with annotated skips is partial evidence; the full WebKit project must pass on macOS from the same commit before the automated matrix is complete.
 
-The browser command is excluded from `pnpm check`, GitHub Actions, and required checks. Agents may author and statically validate the suite but must never install browser binaries, launch Playwright browsers, or infer results. The public result record starts as `Not run` and changes only from operator evidence.
+The browser command is excluded from `pnpm check`, automatic CI and required checks. Agents may author and statically validate the suite but must never install browser binaries, launch Playwright browsers, or infer results. The public result record starts as `Not run` and changes only from operator evidence.
+
+For [issue #27](https://github.com/mariozenmedina/frame-by-frame/issues/27), an operator may manually dispatch [Ubuntu canvas diagnostics](../guides/browser-support.md#ubuntu-canvas-diagnostics) on GitHub Actions. This gives maintainers a reproducible Ubuntu environment for investigating failures without requiring another contributor run. Only an operator initiates it. Pushes, pull requests and schedules cannot trigger it.
 
 Hidden-document behavior and production hosting/encoding remain manual supplements because the repository suite cannot portably force every engine's real background lifecycle or represent every consumer asset.
 

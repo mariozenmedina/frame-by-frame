@@ -1,6 +1,9 @@
 # Browser validation results
 
-- Status: **Automated matrix complete; manual supplement pending**
+- Status: **Windows/macOS baseline complete; Linux WebKit canvas failure open; manual supplement pending**
+
+## Windows and macOS baseline
+
 - Dates: 2026-07-18
 - Revisions:
   - Windows: `29e50eeaddae78e4ef75cd5708e3fefe0e2f9a95`
@@ -65,6 +68,48 @@ Playwright warned that macOS 14 uses a frozen WebKit build that no longer receiv
 result validates this pinned Playwright environment; it does not claim branded Safari coverage,
 current WebKit coverage, Apple silicon coverage, or compatibility with every macOS version. No
 generated browser artifacts were committed.
+
+## Supplementary Linux runs
+
+[easedai's report](https://github.com/mariozenmedina/frame-by-frame/issues/27#issuecomment-7851951626)
+covers the signed `v1.0.0` revision `aac713642e9327fb253838aab17e0ae673b8aafc`. Both
+environments ran `pnpm test:browser` with pnpm 11.5.3, Playwright 1.62.1, one worker and
+zero retries. Counts are per environment, with zero skips and zero flaky results.
+
+| Environment                   | Chromium 151.0.7922.34 (1234) | Firefox 153.0 (1538) | WebKit 26.5 (2336) | Total |
+| ----------------------------- | ----------------------------- | -------------------- | ------------------ | ----- |
+| Debian 12 E2B VM              | Pass 14/14                    | Pass 14/14           | Fail 13/14         | 41/42 |
+| Ubuntu 24.04.4 Docker on WSL2 | Pass 14/14                    | Pass 14/14           | Fail 13/14         | 41/42 |
+
+- Debian x86_64 used kernel `6.1.177+`, Node 22.23.4, offline Bookworm libraries, Mesa software
+  drivers and `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS=1`.
+- Ubuntu x86_64 used host kernel `6.6.87.2-microsoft-standard-WSL2`, Node 24.18.1 and image
+  `mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e`.
+
+In both runs, WebKit reached readiness in `draws and resizes the opt-in canvas renderer`.
+The upper-left 20 × 20 sample returned zero non-transparent pixels for the 10-second poll
+before any resize. The remaining 13 WebKit cases passed. The reporter retained traces,
+screenshots and error contexts under
+`test-results/responsive-canvas-lifecycl-90a1c--the-opt-in-canvas-renderer-webkit/`.
+The report alone does not establish whether the entire bitmap was empty or identify a cause.
+
+Earlier runs at `9acad7c8af34a76671ffe0979be727979e7cbc6a` with Playwright 1.61.1 reported
+[39/42 in the Debian VM](https://github.com/mariozenmedina/frame-by-frame/issues/27#issuecomment-7817675277)
+and [41/42 in Ubuntu Docker](https://github.com/mariozenmedina/frame-by-frame/issues/27#issuecomment-7817008429).
+Both the library and browser builds changed between runs.
+
+### Native Fedora 44 — WebKit launch blocked
+
+[brunombe](https://github.com/mariozenmedina/frame-by-frame/issues/27#issuecomment-7856074646)
+ran the focused WebKit command `bash scripts/fedora-27.sh` at
+`d410e2d14e10722dee5d0b63984972ab78294a5c` on native Fedora 44 x86_64, kernel
+`7.3.9-200.fc44.x86_64`, KDE Plasma 6.8.4 on Wayland, Node 22.23.4, pnpm 11.5.3 and
+Playwright 1.62.1. The library build, attw and publint passed.
+
+Playwright selected its Ubuntu 24.04 x64 fallback. WebKit could not launch because
+`libicudata.so.74`, `libicui18n.so.74`, `libicuuc.so.74` and `libjpeg.so.8` were unavailable.
+The canvas assertion and diagnostic probes never ran. Native Linux canvas behavior remains
+unverified. Chromium and Firefox were outside the scope of this run.
 
 ## Manual supplement
 

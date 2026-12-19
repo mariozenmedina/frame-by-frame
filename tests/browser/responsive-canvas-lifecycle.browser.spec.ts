@@ -60,6 +60,78 @@ test.describe('reduced motion', () => {
   });
 });
 
+// Run only after the pixel assertion has failed, so probes cannot make a missing frame pass.
+const diagnoseCanvas = async () => {
+  const fixture = window.frameByFrameFixture;
+  const target = document.querySelector<HTMLCanvasElement>('#canvas-target');
+  if (!target) throw new Error('Missing canvas target');
+
+  const countPixels = (canvas: HTMLCanvasElement) => {
+    const pixels = canvas.getContext('2d')?.getImageData(0, 0, canvas.width, canvas.height).data;
+    if (!pixels) return null;
+    let count = 0;
+    for (let i = 3; i < pixels.length; i += 4) {
+      if (pixels[i]) count++;
+    }
+    return count;
+  };
+  const snapshot = () => ({
+    binding: fixture.state().bindings['canvas'],
+    frames: fixture.metrics().frames,
+    corner: fixture.canvas().nonTransparentPixels,
+    full: countPixels(target),
+  });
+  const before = snapshot();
+  fixture.refresh();
+  const afterRefresh = snapshot();
+
+  // Independently copy the selected fixture's first frame with no controller or crop.
+  const video = document.createElement('video');
+  const source = before.binding?.selectedSource;
+  const control = async () => {
+    if (!source) return { status: 'no source' };
+    video.muted = true;
+    video.playsInline = true;
+    video.preload = 'auto';
+    const status = await new Promise<string>((resolve) => {
+      const finish = (result: string) => {
+        window.clearTimeout(timer);
+        resolve(result);
+      };
+      const timer = window.setTimeout(() => {
+        finish('timeout');
+      }, 3000);
+      video.onloadeddata = () => {
+        finish('loadeddata');
+      };
+      video.onerror = () => {
+        finish('error');
+      };
+      video.src = source;
+    });
+    const canvas = document.createElement('canvas');
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const info = {
+      status,
+      readyState: video.readyState,
+      width: canvas.width,
+      height: canvas.height,
+    };
+    if (status !== 'loadeddata') return info;
+    canvas.getContext('2d')?.drawImage(video, 0, 0);
+    return { ...info, full: countPixels(canvas) };
+  };
+  try {
+    const nativeCopy = await control().catch(String);
+    return { before, afterRefresh, nativeCopy, size: [target.width, target.height] };
+  } finally {
+    video.onloadeddata = video.onerror = null;
+    video.removeAttribute('src');
+    video.load();
+  }
+};
+
 test('draws and resizes the opt-in canvas renderer', async ({ browserName, page }) => {
   test.skip(isWindowsWebKitMediaLimited(browserName), windowsWebKitMediaSkipReason);
 
@@ -67,12 +139,18 @@ test('draws and resizes the opt-in canvas renderer', async ({ browserName, page 
   const ready = await page.evaluate(() => window.frameByFrameFixture.ready());
   expect(ready.bindings['canvas']?.renderer).toBe('canvas');
 
-  await expect
-    .poll(
-      async () =>
-        await page.evaluate(() => window.frameByFrameFixture.canvas().nonTransparentPixels),
-    )
-    .toBeGreaterThan(0);
+  try {
+    await expect
+      .poll(
+        async () =>
+          await page.evaluate(() => window.frameByFrameFixture.canvas().nonTransparentPixels),
+      )
+      .toBeGreaterThan(0);
+  } catch (error) {
+    const diagnostics = await page.evaluate(diagnoseCanvas).catch(String);
+    console.error('Canvas diagnostics', JSON.stringify(diagnostics));
+    throw error;
+  }
   const initial = await page.evaluate(() => window.frameByFrameFixture.canvas());
   expect(initial.width).toBe(initial.clientWidth);
   expect(initial.height).toBe(initial.clientHeight);

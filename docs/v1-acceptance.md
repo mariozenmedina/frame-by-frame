@@ -66,5 +66,9 @@ in [#37](https://github.com/mariozenmedina/frame-by-frame/issues/37).
 The automated browser baseline is complete, but it does not imply branded Safari, current WebKit,
 Apple silicon, every production encoding, or every device. The maintainer accepted the remaining
 manual supplement and fluidity investigation as follow-up work for `1.0.0`; they remain open and
-are documented in the [release notes](releases/v1.0.0.md). Criterion 1 is complete: `1.0.0` is
-published on npm `latest`, and a fresh consumer verified every documented package entry in Node.
+are documented in the [release notes](releases/v1.0.0.md). A fresh registry consumer verified
+every documented package entry for 1.0.0 in Node.
+
+The [1.0.1 patch](releases/v1.0.1.md) addresses the Linux WebKit canvas issue. Both
+[hosted Ubuntu runs](browser-validation-results.md#hosted-ubuntu-24045--canvas-fix-verified)
+passed the full suite. The separate device and manual checks remain pending.

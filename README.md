@@ -6,7 +6,7 @@
 A framework-agnostic TypeScript engine for mapping scroll position to video time.
 
 > [!IMPORTANT]
-> `frame-by-frame` `1.0.0` retains the v1 API introduced in the release candidate. Compatibility evidence remains qualified by the tested browsers, operating systems, codecs, and media environments. See the [release notes](docs/releases/v1.0.0.md) for the remaining manual validation.
+> Version `1.0.1` fixes transparent canvas frames in WebKit on Linux and retains the v1 API. See the [release notes](docs/releases/v1.0.1.md) for the tested environments and remaining manual validation.
 
 ## Why frame-by-frame?
 
@@ -96,7 +96,7 @@ Start with the [documentation map](docs/README.md), then choose the path that ma
 - [Troubleshooting](docs/troubleshooting.md) for common integration symptoms and stable error codes.
 - [Version 1 acceptance matrix](docs/v1-acceptance.md) for implemented, operator-pending, and release-pending evidence.
 - [Changelog](CHANGELOG.md) and the [release maintainer guide](docs/guides/releasing.md) for version history and the publication boundary.
-- [Version 1.0.0 release notes](docs/releases/v1.0.0.md) for installation, compatibility evidence, and known limitations.
+- [Version 1.0.1 release notes](docs/releases/v1.0.1.md) for installation, compatibility evidence, and known limitations.
 - [Architecture decisions](docs/decisions/0001-package-foundation.md) for the public design rationale.
 
 ## Development

@@ -1,13 +1,13 @@
 # Documentation
 
-This directory is the public documentation map for `frame-by-frame` version `1.0.0`. The stable release retains the API introduced in the first release candidate; the release notes and acceptance matrix preserve the boundaries of the available validation evidence.
+This directory maps the public documentation for `frame-by-frame` version `1.0.1`. The patch retains the v1 API and fixes transparent canvas frames on Linux WebKit.
 
 ## Choose a path
 
 - **Integrating the package:** start with the [recipes](recipes/README.md).
 - **Preparing a production experience:** read the [guides](guides/README.md).
 - **Maintaining a release:** follow the [release maintainer guide](guides/releasing.md).
-- **Installing version 1:** read the [`1.0.0` release notes](releases/v1.0.0.md).
+- **Installing version 1:** read the [`1.0.1` release notes](releases/v1.0.1.md).
 - **Looking up exact behavior:** use the [API reference](#api-reference).
 - **Diagnosing a problem:** use [troubleshooting](troubleshooting.md).
 - **Evaluating v1 readiness:** see the [version 1 acceptance matrix](v1-acceptance.md).

@@ -6,6 +6,30 @@ The project follows [Semantic Versioning](https://semver.org/). Release entries 
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-19
+
+### Fixed
+
+- Fixed a transparent first frame in the opt-in canvas renderer on WebKit for Linux.
+  The internal video stays connected to the canvas document, invisible and inert, until
+  teardown. The renderer leaves application-supplied decoder placement and styling unchanged.
+- The public API and video-only entry remain unchanged. No migration is required from 1.0.0.
+
+### Validation
+
+- The [full Ubuntu run](https://github.com/mariozenmedina/frame-by-frame/actions/runs/50435505940)
+  passed 90/90 checks across Chromium, Firefox and WebKit with Playwright 1.62.1 and 1.66.0.
+  All six runs verified the first frame, the resized canvas and decoder removal.
+
+### Thanks
+
+- [googio](https://github.com/mariozenmedina/frame-by-frame/issues/27#issuecomment-7817008429)
+  reproduced the canvas failure on Ubuntu under WSL2.
+- [easedai](https://github.com/mariozenmedina/frame-by-frame/issues/27#issuecomment-7851951626)
+  tested Debian and repeated the 1.0.0 suite across both virtualized environments.
+- [brunombe](https://github.com/mariozenmedina/frame-by-frame/issues/27#issuecomment-7856074646)
+  traced the WebKit launch failure on native Fedora to missing system libraries.
+
 ## [1.0.0] - 2026-12-17
 
 The first stable release retains the public API introduced in `1.0.0-rc.1` and includes the
@@ -79,6 +103,7 @@ The first public release candidate freezes the intended version 1 core API for i
 - Browser evidence is qualified by the exact tested platforms in the [validation record](docs/browser-validation-results.md), and the release candidate does not claim universal Safari or WebKit compatibility.
 - The package is ESM-only and requires an ESM-capable runtime or bundler.
 
-[Unreleased]: https://github.com/mariozenmedina/frame-by-frame/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/mariozenmedina/frame-by-frame/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/mariozenmedina/frame-by-frame/releases/tag/v1.0.1
 [1.0.0]: https://github.com/mariozenmedina/frame-by-frame/releases/tag/v1.0.0
 [1.0.0-rc.1]: https://github.com/mariozenmedina/frame-by-frame/releases/tag/v1.0.0-rc.1
